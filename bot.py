@@ -35,15 +35,28 @@ MIN_WITHDRAW = 500
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
+DB_LOCK = asyncio.Lock()
 
 
 def load_db() -> dict:
+    default_db = {
+        "users": {},
+        "withdrawals": {},
+        "promo_left": 100,
+        "invest_500_left": 50,
+        "invest_700_left": 20,
+    }
     if DATA_FILE.exists():
         try:
-            return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                default_db.update({k: v for k, v in data.items() if k in default_db})
+                default_db["users"] = data.get("users", {}) if isinstance(data.get("users"), dict) else {}
+                default_db["withdrawals"] = data.get("withdrawals", {}) if isinstance(data.get("withdrawals"), dict) else {}
+                return default_db
         except Exception:
             pass
-    return {"users": {}, "withdrawals": {}, "promo_left": 100}
+    return default_db
 
 
 def save_db(db: dict) -> None:
@@ -53,15 +66,35 @@ def save_db(db: dict) -> None:
 def get_user(db: dict, user_id: int) -> dict:
     key = str(user_id)
     if key not in db["users"]:
-        db["users"][key] = {"stars": 0, "tasks": {}, "lang": "ru"}
-    return db["users"][key]
+        db["users"][key] = {"stars": 0, "tasks": {}, "investments": [], "lang": "ru"}
+    user = db["users"][key]
+    user.setdefault("stars", 0)
+    user.setdefault("tasks", {})
+    user.setdefault("investments", [])
+    user.setdefault("lang", "ru")
+    return user
+
+
+def build_stats_payload(db: dict, stars: int) -> dict:
+    return {
+        "stars": stars,
+        "promo_left": int(db.get("promo_left", 100)),
+        "invest_500_left": int(db.get("invest_500_left", 50)),
+        "invest_700_left": int(db.get("invest_700_left", 20)),
+    }
 
 
 @dp.message(CommandStart())
 async def start_handler(message: types.Message):
-    db = load_db()
-    user = get_user(db, message.from_user.id)
-    save_db(db)
+    async with DB_LOCK:
+        db = load_db()
+        user = get_user(db, message.from_user.id)
+        save_db(db)
+
+        promo_left = int(db.get("promo_left", 100))
+        invest_500_left = int(db.get("invest_500_left", 50))
+        invest_700_left = int(db.get("invest_700_left", 20))
+        stars = int(user["stars"])
 
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="💎 Open", web_app=WebAppInfo(url=WEB_APP_URL))],
@@ -76,12 +109,14 @@ async def start_handler(message: types.Message):
         "прямо внутри приложения без лишних переходов.\n"
         "• <b>Задания:</b> подписки на каналы и страницы с наградой <b>+5 ★</b> за каждое "
         "выполненное задание.\n"
-        "• <b>Инвестиции:</b> вложите <b>300 ★</b> и получите <b>450 ★</b> для первых "
-        "<b>100 участников</b>; после исчерпания лимита возврат составляет <b>350 ★</b>.\n"
+        "• <b>Инвестиции (по порядку):</b>\n"
+        f"  – <b>300 ★ → 450 ★</b> (осталось мест: <b>{promo_left}</b>/100, далее 350 ★)\n"
+        f"  – <b>500 ★ → 800 ★</b> (осталось мест: <b>{invest_500_left}</b>/50)\n"
+        f"  – <b>700 ★ → 1000 ★</b> (осталось мест: <b>{invest_700_left}</b>/20)\n"
         "• <b>Вывод средств:</b> от <b>500 ★ ($9.00)</b> через <b>Binance</b> или "
         "<b>USDT (BEP20)</b> с ручной проверкой администратором и возвратом баланса "
         "при отклонении заявки.\n\n"
-        f"Ваш текущий баланс: <b>{user['stars']} ★</b>\n"
+        f"Ваш текущий баланс: <b>{stars} ★</b>\n"
         "Нажмите <b>💎 Open</b> ниже, чтобы открыть интерфейс и переключить язык (RU / EN)."
     )
     await message.answer(text=text, reply_markup=keyboard, parse_mode="HTML")
@@ -94,18 +129,27 @@ async def pre_checkout_handler(pre_checkout_query: PreCheckoutQuery):
 
 @dp.message(F.successful_payment)
 async def successful_payment_handler(message: types.Message):
-    payload = message.successful_payment.invoice_payload
+    payment = message.successful_payment
+    if payment.currency != "XTR":
+        return
+
+    payload = payment.invoice_payload
     parts = payload.split(":")
     if len(parts) >= 2 and parts[0] == "deposit":
         amount = int(parts[1])
+        if payment.total_amount != amount:
+            return
         uid = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else message.from_user.id
-        db = load_db()
-        user = get_user(db, uid)
-        user["stars"] += amount
-        save_db(db)
+
+        async with DB_LOCK:
+            db = load_db()
+            user = get_user(db, uid)
+            user["stars"] = int(user["stars"]) + amount
+            save_db(db)
+            new_balance = int(user["stars"])
 
         await message.answer(
-            f"✅ Пополнение подтверждено! Начислено <b>{amount} ★</b>. Баланс: <b>{user['stars']} ★</b>.",
+            f"✅ Пополнение подтверждено! Начислено <b>{amount} ★</b>. Баланс: <b>{new_balance} ★</b>.",
             parse_mode="HTML",
         )
 
@@ -120,63 +164,65 @@ async def webapp_data_handler(message: types.Message):
 
     lang = "en" if data.get("lang") == "en" else "ru"
     req_type = data.get("type", "")
-    db = load_db()
-    user = get_user(db, message.from_user.id)
-    user["lang"] = lang
 
-    if req_type == "withdraw":
-        stars = int(data.get("stars", 0))
-        method = str(data.get("method", "")).strip()
-        wallet = str(data.get("wallet", "")).strip()
+    async with DB_LOCK:
+        db = load_db()
+        user = get_user(db, message.from_user.id)
+        user["lang"] = lang
 
-        if stars < MIN_WITHDRAW or not wallet:
+        if req_type == "withdraw":
+            stars = int(data.get("stars", 0))
+            method = str(data.get("method", "")).strip()
+            wallet = str(data.get("wallet", "")).strip()
+
+            if stars < MIN_WITHDRAW or not wallet:
+                await message.answer(
+                    "Minimum withdrawal is 500 ★ and wallet is required."
+                    if lang == "en" else "Минимум для вывода 500 ★, укажите кошелёк."
+                )
+                return
+
+            if int(user["stars"]) < stars:
+                await message.answer(
+                    "Not enough stars on your balance."
+                    if lang == "en" else "Недостаточно звёзд на балансе."
+                )
+                return
+
+            user["stars"] = int(user["stars"]) - stars
+            req_id = str(len(db["withdrawals"]) + 1)
+            usd = stars * STAR_PRICE_USD
+            db["withdrawals"][req_id] = {
+                "user_id": message.from_user.id,
+                "username": message.from_user.username or "-",
+                "stars": stars,
+                "usd": round(usd, 2),
+                "method": method,
+                "wallet": wallet,
+                "lang": lang,
+                "status": "pending",
+            }
+            save_db(db)
+
             await message.answer(
-                "Minimum withdrawal is 500 ★ and wallet is required."
-                if lang == "en" else "Минимум для вывода 500 ★, укажите кошелёк."
+                f"⏳ Withdrawal #{req_id} for {stars} ★ (${usd:.2f}) is under manual review."
+                if lang == "en"
+                else f"⏳ Заявка на вывод #{req_id} на {stars} ★ (${usd:.2f}) отправлена на ручную проверку."
             )
-            return
 
-        if user["stars"] < stars:
-            await message.answer(
-                "Not enough stars on your balance."
-                if lang == "en" else "Недостаточно звёзд на балансе."
-            )
-            return
-
-        user["stars"] -= stars
-        req_id = str(len(db["withdrawals"]) + 1)
-        usd = stars * STAR_PRICE_USD
-        db["withdrawals"][req_id] = {
-            "user_id": message.from_user.id,
-            "username": message.from_user.username or "-",
-            "stars": stars,
-            "usd": round(usd, 2),
-            "method": method,
-            "wallet": wallet,
-            "lang": lang,
-            "status": "pending",
-        }
-        save_db(db)
-
-        await message.answer(
-            f"⏳ Withdrawal #{req_id} for {stars} ★ (${usd:.2f}) is under manual review."
-            if lang == "en"
-            else f"⏳ Заявка на вывод #{req_id} на {stars} ★ (${usd:.2f}) отправлена на ручную проверку."
-        )
-
-        if ADMIN_ID:
-            admin_kb = InlineKeyboardMarkup(inline_keyboard=[[
-                InlineKeyboardButton(text="✅ Одобрить", callback_data=f"wd_ok:{req_id}"),
-                InlineKeyboardButton(text="❌ Отклонить", callback_data=f"wd_no:{req_id}"),
-            ]])
-            admin_text = (
-                f"💸 <b>Заявка на вывод #{req_id}</b>\n"
-                f"Пользователь: @{message.from_user.username or '-'} (<code>{message.from_user.id}</code>)\n"
-                f"Сумма: <b>{stars} ★</b> (≈ ${usd:.2f})\n"
-                f"Способ: <b>{method}</b>\n"
-                f"Кошелёк: <code>{wallet}</code>"
-            )
-            await bot.send_message(ADMIN_ID, admin_text, reply_markup=admin_kb, parse_mode="HTML")
+            if ADMIN_ID:
+                admin_kb = InlineKeyboardMarkup(inline_keyboard=[[
+                    InlineKeyboardButton(text="✅ Одобрить", callback_data=f"wd_ok:{req_id}"),
+                    InlineKeyboardButton(text="❌ Отклонить", callback_data=f"wd_no:{req_id}"),
+                ]])
+                admin_text = (
+                    f"💸 <b>Заявка на вывод #{req_id}</b>\n"
+                    f"Пользователь: @{message.from_user.username or '-'} (<code>{message.from_user.id}</code>)\n"
+                    f"Сумма: <b>{stars} ★</b> (≈ ${usd:.2f})\n"
+                    f"Способ: <b>{method}</b>\n"
+                    f"Кошелёк: <code>{wallet}</code>"
+                )
+                await bot.send_message(ADMIN_ID, admin_text, reply_markup=admin_kb, parse_mode="HTML")
 
 
 @dp.callback_query(F.data.startswith(("wd_ok:", "wd_no:")))
@@ -186,36 +232,38 @@ async def admin_withdraw_decision(callback: types.CallbackQuery):
         return
 
     action, req_id = callback.data.split(":", 1)
-    db = load_db()
-    req = db["withdrawals"].get(req_id)
-    if not req or req["status"] != "pending":
-        await callback.answer("Заявка уже обработана", show_alert=True)
-        return
+    async with DB_LOCK:
+        db = load_db()
+        req = db["withdrawals"].get(req_id)
+        if not req or req["status"] != "pending":
+            await callback.answer("Заявка уже обработана", show_alert=True)
+            return
 
-    uid = req["user_id"]
-    u_lang = req.get("lang", "ru")
+        uid = req["user_id"]
+        u_lang = req.get("lang", "ru")
 
-    if action == "wd_ok":
-        req["status"] = "approved"
-        save_db(db)
-        user_msg = (
-            f"✅ Withdrawal #{req_id} ({req['stars']} ★ / ${req['usd']:.2f}) approved and sent."
-            if u_lang == "en"
-            else f"✅ Заявка #{req_id} ({req['stars']} ★ / ${req['usd']:.2f}) одобрена и отправлена."
-        )
-        await callback.message.edit_text(callback.message.text + "\n\n✅ <b>ОДОБРЕНО</b>", parse_mode="HTML")
-    else:
-        req["status"] = "rejected"
-        user = get_user(db, uid)
-        user["stars"] += req["stars"]
-        save_db(db)
-        user_msg = (
-            f"❌ Withdrawal #{req_id} rejected. {req['stars']} ★ returned to your balance."
-            if u_lang == "en"
-            else f"❌ Заявка #{req_id} отклонена. {req['stars']} ★ возвращены на баланс."
-        )
-        await callback.message.edit_text(callback.message.text + "\n\n❌ <b>ОТКЛОНЕНО (возврат)</b>", parse_mode="HTML")
+        if action == "wd_ok":
+            req["status"] = "approved"
+            save_db(db)
+            user_msg = (
+                f"✅ Withdrawal #{req_id} ({req['stars']} ★ / ${req['usd']:.2f}) approved and sent."
+                if u_lang == "en"
+                else f"✅ Заявка #{req_id} ({req['stars']} ★ / ${req['usd']:.2f}) одобрена и отправлена."
+            )
+            status_suffix = "\n\n✅ <b>ОДОБРЕНО</b>"
+        else:
+            req["status"] = "rejected"
+            user = get_user(db, uid)
+            user["stars"] = int(user["stars"]) + int(req["stars"])
+            save_db(db)
+            user_msg = (
+                f"❌ Withdrawal #{req_id} rejected. {req['stars']} ★ returned to your balance."
+                if u_lang == "en"
+                else f"❌ Заявка #{req_id} отклонена. {req['stars']} ★ возвращены на баланс."
+            )
+            status_suffix = "\n\n❌ <b>ОТКЛОНЕНО (возврат)</b>"
 
+    await callback.message.edit_text((callback.message.text or "") + status_suffix, parse_mode="HTML")
     try:
         await bot.send_message(uid, user_msg)
     except Exception:
@@ -255,9 +303,70 @@ async def create_invoice_api(request: web.Request):
 
 async def user_balance_api(request: web.Request):
     uid = request.query.get("user_id", "0")
-    db = load_db()
-    user = get_user(db, int(uid)) if uid.isdigit() else {"stars": 0}
-    return web.json_response({"stars": user["stars"], "promo_left": db["promo_left"]})
+    async with DB_LOCK:
+        db = load_db()
+        user = get_user(db, int(uid)) if uid.isdigit() else {"stars": 0}
+        payload = build_stats_payload(db, int(user["stars"]))
+    return web.json_response(payload)
+
+
+async def invest_api(request: web.Request):
+    body = await request.json()
+    plan = str(body.get("plan", "")).strip()
+    user_id = int(body.get("user_id", 0))
+    if user_id <= 0 or plan not in {"300", "500", "700"}:
+        return web.json_response({"error": "invalid_request"}, status=400)
+
+    async with DB_LOCK:
+        db = load_db()
+        user = get_user(db, user_id)
+        balance = int(user["stars"])
+
+        if plan == "300":
+            cost = 300
+            if balance < cost:
+                return web.json_response({"error": "insufficient_stars"}, status=400)
+            promo_left = int(db.get("promo_left", 100))
+            if promo_left > 0:
+                reward = 450
+                db["promo_left"] = promo_left - 1
+                tier = "promo_450"
+            else:
+                reward = 350
+                tier = "standard_350"
+        elif plan == "500":
+            cost = 500
+            left = int(db.get("invest_500_left", 50))
+            if left <= 0:
+                return web.json_response({"error": "sold_out"}, status=400)
+            if balance < cost:
+                return web.json_response({"error": "insufficient_stars"}, status=400)
+            reward = 800
+            db["invest_500_left"] = left - 1
+            tier = "pool_800"
+        else:
+            cost = 700
+            left = int(db.get("invest_700_left", 20))
+            if left <= 0:
+                return web.json_response({"error": "sold_out"}, status=400)
+            if balance < cost:
+                return web.json_response({"error": "insufficient_stars"}, status=400)
+            reward = 1000
+            db["invest_700_left"] = left - 1
+            tier = "pool_1000"
+
+        user["stars"] = balance - cost + reward
+        user["investments"].append({
+            "plan": cost,
+            "reward": reward,
+            "tier": tier,
+        })
+        save_db(db)
+        payload = build_stats_payload(db, int(user["stars"]))
+        payload["reward"] = reward
+        payload["tier"] = tier
+
+    return web.json_response(payload)
 
 
 async def main():
@@ -271,6 +380,7 @@ async def main():
     app = web.Application(middlewares=[cors_middleware])
     app.router.add_post("/api/invoice", create_invoice_api)
     app.router.add_get("/api/balance", user_balance_api)
+    app.router.add_post("/api/invest", invest_api)
 
     runner = web.AppRunner(app)
     await runner.setup()
