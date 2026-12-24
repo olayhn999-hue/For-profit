@@ -1,541 +1,927 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Бриллиант — Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --card: #141a26;
-      --card-2: #1b2333;
-      --text: #f3f6fc;
-      --muted: #98a5bc;
-      --gold: #f5b942;
-      --gold-text: #1a1204;
-      --accent: #3b82f6;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 82px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      background: rgba(11, 15, 23, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
-    .lang-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    main { max-width: 560px; margin: 0 auto; padding: 16px; }
-    .tab { display: none; }
-    .tab.active { display: block; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(245, 185, 66, 0.16);
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .title { font-size: 19px; font-weight: 800; margin: 0 0 6px; }
-    .desc { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
-    .slots { font-weight: 700; font-size: 14px; margin-bottom: 12px; }
-    .balance { font-size: 32px; font-weight: 900; margin: 6px 0 12px; }
-    .btn-gold {
-      width: 100%;
-      background: var(--gold);
-      color: var(--gold-text);
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .custom-dep { display: flex; gap: 8px; margin-top: 10px; }
-    .custom-dep input { margin-bottom: 0; flex: 1; }
-    .custom-dep button {
-      background: var(--gold);
-      color: var(--gold-text);
-      border: none;
-      border-radius: 12px;
-      padding: 0 16px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-dark {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    input, select {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-    .tx-list { display: flex; flex-direction: column; gap: 8px; }
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 13px;
-    }
-    .tx-sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
-    .tx-pending { color: var(--gold); font-weight: 700; }
-    .tx-ok { color: var(--ok); font-weight: 700; }
-    .alert-err {
-      margin-top: 10px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      display: none;
-    }
-    .toast {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 76px;
-      max-width: 528px;
-      margin: 0 auto;
-      background: #182235;
-      border: 1px solid rgba(245, 185, 66, 0.4);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      display: none;
-      z-index: 20;
-    }
-    nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: #0e131d;
-      border-top: 1px solid var(--border);
-      z-index: 15;
-    }
-    nav button {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 10px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    nav button.active { color: var(--gold); }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">💎 <span>Brilliant</span></div>
-    <button class="lang-btn" id="langBtn" onclick="toggleLang()">RU</button>
-  </header>
+import asyncio
+import json
+import logging
+import os
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
-  <main>
-    <section id="tab-home" class="tab active">
-      <div class="card">
-        <div class="desc" id="homeBalanceLbl">Balance</div>
-        <div class="balance"><span id="balance">0</span> ★</div>
-        <div class="grid-2">
-          <button class="btn-dark" onclick="deposit(100)">100 ★</button>
-          <button class="btn-dark" onclick="deposit(300)">300 ★</button>
-          <button class="btn-dark" onclick="deposit(500)">500 ★</button>
-          <button class="btn-dark" onclick="deposit(700)">700 ★</button>
-        </div>
-        <div class="custom-dep">
-          <input id="customDeposit" type="number" min="100" step="1" placeholder="Custom stars (min 100)" />
-          <button id="btnCustomDeposit" onclick="submitCustomDeposit()">Deposit</button>
-        </div>
-      </div>
+from aiohttp import web
+from aiogram import Bot, Dispatcher, F, Router
+from aiogram.filters import CommandStart
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    LabeledPrice,
+    MenuButtonWebApp,
+    Message,
+    PreCheckoutQuery,
+    WebAppInfo,
+)
 
-      <div class="card">
-        <div class="title" id="txTitle">Transactions</div>
-        <div class="tx-list" id="txList">
-          <div class="desc" id="txEmpty">No transactions yet.</div>
-        </div>
-      </div>
-    </section>
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("brilliant_bot")
 
-    <section id="tab-tasks" class="tab">
-      <div class="card">
-        <div class="badge">+5 ★</div>
-        <h2 class="title" id="tasksTitle">Subscription Tasks</h2>
-        <p class="desc" id="tasksDesc">Complete channel subscriptions to earn +5 ★ per task.</p>
-        <button class="btn-gold" onclick="showToast(lang === 'ru' ? 'Задания скоро обновятся.' : 'Tasks will update soon.')">
-          <span id="tasksBtn">Check Tasks</span>
-        </button>
-      </div>
-    </section>
+BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+if not BOT_TOKEN:
+    raise RuntimeError("BOT_TOKEN environment variable is required.")
 
-    <section id="tab-invest" class="tab">
-      <div class="card">
-        <div class="badge" id="badge300">First 100 users</div>
-        <h2 class="title" id="title300">Stars Investment</h2>
-        <p class="desc" id="desc300">Invest 300 ★ and get 450 ★ (first 100 users). After limit: 300 ★ → 350 ★.</p>
-        <div class="slots" id="slots300">Slots left: 100 / 100</div>
-        <button class="btn-gold" id="btn300" onclick="investPlan('300')">Invest 300 ★ → 450 ★</button>
-      </div>
+WEB_APP_URL = os.getenv(
+    "WEB_APP_URL",
+    "https://olayhn999-hue.github.io/For-profit/?v=5",
+).strip()
 
-      <div class="card">
-        <div class="badge" id="badge500">Limited 50 users</div>
-        <h2 class="title" id="title500">Stars Investment</h2>
-        <p class="desc" id="desc500">Invest 500 ★ and get 800 ★ (available for 50 users).</p>
-        <div class="slots" id="slots500">Slots left: 50 / 50</div>
-        <button class="btn-gold" id="btn500" onclick="investPlan('500')">Invest 500 ★ → 800 ★</button>
-      </div>
+DATA_FILE = Path(os.getenv("DATA_FILE", "data.json"))
+PORT = int(os.getenv("PORT", "8080"))
 
-      <div class="card">
-        <div class="badge" id="badge700">Limited 20 users</div>
-        <h2 class="title" id="title700">Stars Investment</h2>
-        <p class="desc" id="desc700">Invest 700 ★ and get 1000 ★ (available for 20 users).</p>
-        <div class="slots" id="slots700">Slots left: 20 / 20</div>
-        <button class="btn-gold" id="btn700" onclick="investPlan('700')">Invest 700 ★ → 1000 ★</button>
-      </div>
-    </section>
+ADMIN_IDS: List[int] = []
+for raw_id in os.getenv("ADMIN_IDS", "").split(","):
+    raw_id = raw_id.strip()
+    if raw_id.isdigit():
+        ADMIN_IDS.append(int(raw_id))
 
-    <section id="tab-withdraw" class="tab">
-      <div class="card">
-        <h2 class="title" id="wdTitle">Withdraw (min 500 ★ = $9.00)</h2>
-        <select id="wdMethod">
-          <option value="Binance">Binance</option>
-          <option value="USDT (BEP20)">USDT (BEP20)</option>
-        </select>
-        <input id="wdStars" type="number" min="500" step="1" value="500" placeholder="Stars (min 500)" />
-        <input id="wdWallet" type="text" placeholder="Wallet / Pay ID" />
-        <button class="btn-gold" id="wdBtn" onclick="submitWithdraw()">Request Withdraw</button>
-        <div class="alert-err" id="wdError"></div>
-      </div>
-    </section>
-  </main>
+VIP_DURATION_SECONDS = 7 * 24 * 3600
+VIP_PRICE_USD = 1.99
+MIN_DEPOSIT_STARS = 100
+MIN_WITHDRAW_STARS = 500
+RATE_REGULAR_PER_500 = 6.00
+RATE_VIP_PER_500 = 6.40
+DAILY_DROP_COOLDOWN_SECONDS = 24 * 3600
 
-  <div class="toast" id="toast"></div>
+INVEST_PLANS = {
+    "300": {"cost": 300, "pool_key": "promo_left", "default_reward": 320, "promo_reward": 320, "vip_bonus_xp": 150},
+    "500": {"cost": 500, "pool_key": "invest_500_left", "default_reward": 500, "promo_reward": 540, "vip_bonus_xp": 350},
+    "700": {"cost": 700, "pool_key": "invest_700_left", "default_reward": 700, "promo_reward": 760, "vip_bonus_xp": 600},
+}
 
-  <nav>
-    <button class="active" data-tab="home" onclick="switchTab('home', this)">★ <span id="navHome">Home</span></button>
-    <button data-tab="tasks" onclick="switchTab('tasks', this)">📢 <span id="navTasks">Tasks</span></button>
-    <button data-tab="invest" onclick="switchTab('invest', this)">📈 <span id="navInvest">Invest</span></button>
-    <button data-tab="withdraw" onclick="switchTab('withdraw', this)">💳 <span id="navWithdraw">Withdraw</span></button>
-  </nav>
+TASKS_CATALOG: Dict[str, Dict[str, Any]] = {
+    "tg_sponsor_1": {
+        "id": "tg_sponsor_1",
+        "platform": "TG",
+        "chat_id": os.getenv("SPONSOR_TG_CHAT_ID", ""),
+        "reward": 5,
+        "min_seconds": 10,
+        "max_claims": 5000,
+    },
+    "yt_partner_1": {
+        "id": "yt_partner_1",
+        "platform": "YT",
+        "chat_id": "",
+        "reward": 3,
+        "min_seconds": 20,
+        "max_claims": 5000,
+    },
+    "x_partner_1": {
+        "id": "x_partner_1",
+        "platform": "X",
+        "chat_id": "",
+        "reward": 3,
+        "min_seconds": 15,
+        "max_claims": 5000,
+    },
+    "fb_partner_1": {
+        "id": "fb_partner_1",
+        "platform": "FB",
+        "chat_id": "",
+        "reward": 3,
+        "min_seconds": 15,
+        "max_claims": 5000,
+    },
+    "ig_partner_1": {
+        "id": "ig_partner_1",
+        "platform": "IG",
+        "chat_id": "",
+        "reward": 3,
+        "min_seconds": 15,
+        "max_claims": 5000,
+    },
+}
 
-  <script>
-    const API_BASE = "https://for-profit-production.up.railway.app";
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
+STATE_LOCK = asyncio.Lock()
+
+
+def now_ts() -> int:
+    return int(time.time())
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def normalize_wallet(wallet: str) -> str:
+    return " ".join(wallet.strip().lower().split())
+
+
+def calc_withdraw_usd(stars: int, is_vip: bool) -> float:
+    rate = RATE_VIP_PER_500 if is_vip else RATE_REGULAR_PER_500
+    return round((stars / 500.0) * rate, 2)
+
+
+def default_data() -> Dict[str, Any]:
+    return {
+        "users": {},
+        "pools": {
+            "promo_left": 100,
+            "invest_500_left": 50,
+            "invest_700_left": 20,
+        },
+        "task_claims": {k: 0 for k in TASKS_CATALOG},
+        "charges": {},
+        "banned_wallets": {},
+        "withdrawals": [],
     }
 
-    let lang = "en";
-    let stats = { stars: 0, promo_left: 100, invest_500_left: 50, invest_700_left: 20 };
-    let transactions = [];
 
-    function getUserId() {
-      return Number(tg?.initDataUnsafe?.user?.id || 0);
+def load_data() -> Dict[str, Any]:
+    base = default_data()
+    if not DATA_FILE.exists():
+        return base
+    try:
+        raw = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            for key, val in base.items():
+                if key not in raw or not isinstance(raw[key], type(val)):
+                    raw[key] = val
+            for p_key, p_val in base["pools"].items():
+                raw["pools"].setdefault(p_key, p_val)
+            return raw
+    except Exception as exc:
+        logger.error("Failed to load %s: %s", DATA_FILE, exc)
+    return base
+
+
+def save_data(data: Dict[str, Any]) -> None:
+    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = DATA_FILE.with_suffix(".tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, DATA_FILE)
+
+
+def get_user(data: Dict[str, Any], user_id: int) -> Dict[str, Any]:
+    key = str(user_id)
+    users = data["users"]
+    if key not in users:
+        users[key] = {
+            "stars": 0,
+            "xp": 0,
+            "vip_until": 0,
+            "flagged": False,
+            "flag_reason": "",
+            "last_deposit_ts": 0,
+            "last_daily_drop_ts": 0,
+            "streak_count": 0,
+            "last_streak_day": "",
+            "completed_tasks": [],
+            "task_starts": {},
+            "transactions": [],
+            "lang": "ru",
+        }
+    u = users[key]
+    u.setdefault("stars", 0)
+    u.setdefault("xp", 0)
+    u.setdefault("vip_until", 0)
+    u.setdefault("flagged", False)
+    u.setdefault("flag_reason", "")
+    u.setdefault("last_deposit_ts", 0)
+    u.setdefault("last_daily_drop_ts", 0)
+    u.setdefault("streak_count", 0)
+    u.setdefault("last_streak_day", "")
+    u.setdefault("completed_tasks", [])
+    u.setdefault("task_starts", {})
+    u.setdefault("transactions", [])
+    u.setdefault("lang", "ru")
+    return u
+
+
+def is_user_vip(user: Dict[str, Any], ts: Optional[int] = None) -> bool:
+    t = now_ts() if ts is None else ts
+    return int(user.get("vip_until", 0)) > t
+
+
+def append_user_tx(
+    user: Dict[str, Any],
+    tx_id: str,
+    tx_type: str,
+    amount_str: str,
+    detail: str,
+    status: str,
+) -> None:
+    txs: List[Dict[str, Any]] = user["transactions"]
+    for item in txs:
+        if item.get("id") == tx_id:
+            item["status"] = status
+            item["detail"] = detail
+            item["updated_at"] = now_iso()
+            return
+    txs.insert(
+        0,
+        {
+            "id": tx_id,
+            "type": tx_type,
+            "amount": amount_str,
+            "detail": detail,
+            "status": status,
+            "time": now_iso(),
+        },
+    )
+    user["transactions"] = txs[:40]
+
+
+def user_payload(data: Dict[str, Any], user_id: int) -> Dict[str, Any]:
+    u = get_user(data, user_id)
+    ts = now_ts()
+    vip_active = is_user_vip(u, ts)
+    return {
+        "user_id": user_id,
+        "stars": int(u["stars"]),
+        "xp": int(u["xp"]),
+        "is_vip": vip_active,
+        "vip_until": int(u["vip_until"]),
+        "vip_price_usd": VIP_PRICE_USD,
+        "vip_days": 7,
+        "flagged": bool(u["flagged"]),
+        "streak_count": int(u["streak_count"]),
+        "daily_drop_ready": (ts - int(u["last_daily_drop_ts"])) >= DAILY_DROP_COOLDOWN_SECONDS,
+        "withdraw_rate_per_500": RATE_VIP_PER_500 if vip_active else RATE_REGULAR_PER_500,
+        "promo_left": int(data["pools"]["promo_left"]),
+        "invest_500_left": int(data["pools"]["invest_500_left"]),
+        "invest_700_left": int(data["pools"]["invest_700_left"]),
+        "completed_tasks": list(u["completed_tasks"]),
+        "transactions": list(u["transactions"][:25]),
     }
 
-    function loadTx() {
-      try {
-        const raw = localStorage.getItem(`brilliant_tx_${getUserId()}`);
-        transactions = raw ? JSON.parse(raw) : [];
-      } catch {
-        transactions = [];
-      }
-    }
 
-    function addTx(item) {
-      transactions.unshift({ ...item, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
-      transactions = transactions.slice(0, 20);
-      try {
-        localStorage.setItem(`brilliant_tx_${getUserId()}`, JSON.stringify(transactions));
-      } catch {}
-      renderTx();
-    }
+def is_admin(user_id: int) -> bool:
+    return user_id in ADMIN_IDS
 
-    function renderTx() {
-      const box = document.getElementById("txList");
-      const isRu = lang === "ru";
-      if (!transactions.length) {
-        box.innerHTML = `<div class="desc">${isRu ? "Пока нет операций." : "No transactions yet."}</div>`;
-        return;
-      }
-      box.innerHTML = transactions.map(t => {
-        const label = t.type === "withdraw"
-          ? (isRu ? `Вывод (${t.method})` : `Withdraw (${t.method})`)
-          : (isRu ? "Инвестиция" : "Investment");
-        const statusCls = t.status === "ok" ? "tx-ok" : "tx-pending";
-        const statusTxt = t.status === "ok"
-          ? (isRu ? "Готово" : "Done")
-          : (isRu ? "В проверке" : "Pending");
-        return `
-          <div class="tx-item">
-            <div>
-              <div><strong>${label}</strong></div>
-              <div class="tx-sub">${t.detail || ""} • ${t.time}</div>
-            </div>
-            <div class="${statusCls}">${t.amount} • ${statusTxt}</div>
-          </div>
-        `;
-      }).join("");
-    }
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
-    }
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+router = Router()
+dp.include_router(router)
 
-    function setWdError(msg) {
-      const el = document.getElementById("wdError");
-      if (!msg) {
-        el.style.display = "none";
-        el.textContent = "";
-        return;
-      }
-      el.textContent = msg;
-      el.style.display = "block";
-    }
 
-    function switchTab(name, btn) {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.getElementById(`tab-${name}`).classList.add("active");
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      setWdError("");
-    }
+@router.message(CommandStart())
+async def cmd_start(message: Message) -> None:
+    user_id = message.from_user.id if message.from_user else 0
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        save_data(data)
 
-    function renderUI() {
-      const isRu = lang === "ru";
-      document.getElementById("langBtn").textContent = isRu ? "RU" : "EN";
-      document.getElementById("balance").textContent = stats.stars;
-      document.getElementById("homeBalanceLbl").textContent = isRu ? "Ваш баланс" : "Balance";
-      document.getElementById("customDeposit").placeholder = isRu ? "Своя сумма (от 100 ★)" : "Custom stars (min 100)";
-      document.getElementById("btnCustomDeposit").textContent = isRu ? "Пополнить" : "Deposit";
-      document.getElementById("txTitle").textContent = isRu ? "История операций" : "Transactions";
+    vip_line = ""
+    if is_user_vip(u):
+        vip_line = "\n👑 VIP активен (7 дней)."
 
-      document.getElementById("navHome").textContent = isRu ? "Главная" : "Home";
-      document.getElementById("navTasks").textContent = isRu ? "Задания" : "Tasks";
-      document.getElementById("navInvest").textContent = isRu ? "Инвест" : "Invest";
-      document.getElementById("navWithdraw").textContent = isRu ? "Вывод" : "Withdraw";
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="💎 Open", web_app=WebAppInfo(url=WEB_APP_URL))]
+        ]
+    )
+    text = (
+        "💎 <b>Бриллиант</b>\n"
+        "Добро пожаловать в мини-приложение. Откройте его кнопкой ниже."
+        f"{vip_line}"
+    )
+    await message.answer(text, reply_markup=kb, parse_mode="HTML")
 
-      document.getElementById("tasksTitle").textContent = isRu ? "Задания за подписку" : "Subscription Tasks";
-      document.getElementById("tasksDesc").textContent = isRu
-        ? "Подписывайтесь на каналы и получайте +5 ★ за задание."
-        : "Complete channel subscriptions to earn +5 ★ per task.";
-      document.getElementById("tasksBtn").textContent = isRu ? "Проверить задания" : "Check Tasks";
 
-      document.getElementById("badge300").textContent = isRu ? "Первые 100 пользователей" : "First 100 users";
-      document.getElementById("title300").textContent = isRu ? "Инвестиции в звёзды" : "Stars Investment";
-      document.getElementById("desc300").textContent = isRu
-        ? "Вложите 300 ★ и получите 450 ★ (первые 100 пользователей). После лимита: 300 ★ → 350 ★."
-        : "Invest 300 ★ and get 450 ★ (first 100 users). After limit: 300 ★ → 350 ★.";
-      document.getElementById("slots300").textContent = isRu
-        ? `Осталось мест: ${stats.promo_left} / 100`
-        : `Slots left: ${stats.promo_left} / 100`;
-      const reward300 = stats.promo_left > 0 ? 450 : 350;
-      document.getElementById("btn300").textContent = isRu
-        ? `Инвестировать 300 ★ → ${reward300} ★`
-        : `Invest 300 ★ → ${reward300} ★`;
+@router.pre_checkout_query()
+async def on_pre_checkout(query: PreCheckoutQuery) -> None:
+    await query.answer(ok=True)
 
-      document.getElementById("badge500").textContent = isRu ? "Лимит 50 человек" : "Limited 50 users";
-      document.getElementById("title500").textContent = isRu ? "Инвестиции в звёзды" : "Stars Investment";
-      document.getElementById("desc500").textContent = isRu
-        ? "Вложите 500 ★ и получите 800 ★ (доступно для 50 человек)."
-        : "Invest 500 ★ and get 800 ★ (available for 50 users).";
-      document.getElementById("slots500").textContent = isRu
-        ? `Осталось мест: ${stats.invest_500_left} / 50`
-        : `Slots left: ${stats.invest_500_left} / 50`;
-      document.getElementById("btn500").textContent = isRu
-        ? "Инвестировать 500 ★ → 800 ★"
-        : "Invest 500 ★ → 800 ★";
-      document.getElementById("btn500").disabled = stats.invest_500_left <= 0;
 
-      document.getElementById("badge700").textContent = isRu ? "Лимит 20 человек" : "Limited 20 users";
-      document.getElementById("title700").textContent = isRu ? "Инвестиции в звёзды" : "Stars Investment";
-      document.getElementById("desc700").textContent = isRu
-        ? "Вложите 700 ★ и получите 1000 ★ (доступно для 20 человек)."
-        : "Invest 700 ★ and get 1000 ★ (available for 20 users).";
-      document.getElementById("slots700").textContent = isRu
-        ? `Осталось мест: ${stats.invest_700_left} / 20`
-        : `Slots left: ${stats.invest_700_left} / 20`;
-      document.getElementById("btn700").textContent = isRu
-        ? "Инвестировать 700 ★ → 1000 ★"
-        : "Invest 700 ★ → 1000 ★";
-      document.getElementById("btn700").disabled = stats.invest_700_left <= 0;
+@router.message(F.successful_payment)
+async def on_successful_payment(message: Message) -> None:
+    sp = message.successful_payment
+    if not sp or not message.from_user:
+        return
+    user_id = message.from_user.id
+    stars = int(sp.total_amount)
+    charge_id = sp.telegram_payment_charge_id
 
-      document.getElementById("wdTitle").textContent = isRu
-        ? "Вывод (от 500 ★ = $9.00)"
-        : "Withdraw (min 500 ★ = $9.00)";
-      document.getElementById("wdBtn").textContent = isRu ? "Запросить вывод" : "Request Withdraw";
-      renderTx();
-    }
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        if charge_id in data["charges"]:
+            return
+        u["stars"] = int(u["stars"]) + stars
+        u["last_deposit_ts"] = now_ts()
+        data["charges"][charge_id] = {
+            "user_id": user_id,
+            "stars": stars,
+            "refunded": False,
+            "ts": now_ts(),
+        }
+        tx_id = f"dep_{charge_id[:12]}"
+        append_user_tx(u, tx_id, "deposit", f"+{stars} ★", "Telegram Stars", "done")
+        save_data(data)
 
-    function toggleLang() {
-      lang = lang === "en" ? "ru" : "en";
-      renderUI();
-    }
+    await message.answer(f"✅ Зачислено +{stars} ★ на баланс.")
 
-    async function syncBalance() {
-      const uid = getUserId();
-      try {
-        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`);
-        if (!res.ok) return;
-        const data = await res.json();
-        stats = {
-          stars: Number(data.stars ?? 0),
-          promo_left: Number(data.promo_left ?? 100),
-          invest_500_left: Number(data.invest_500_left ?? 50),
-          invest_700_left: Number(data.invest_700_left ?? 20),
-        };
-        renderUI();
-      } catch (e) {
-        console.error(e);
-      }
-    }
 
-    async function deposit(stars) {
-      const amount = Math.floor(Number(stars || 0));
-      if (amount < 100) {
-        return showToast(lang === "ru" ? "Минимум для пополнения 100 ★" : "Minimum deposit is 100 ★");
-      }
-      const uid = getUserId();
-      if (!uid) return showToast("Open inside Telegram.");
-      const res = await fetch(`${API_BASE}/api/invoice`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stars: amount, user_id: uid }),
-      });
-      const data = await res.json();
-      if (!data.invoice_link) return showToast("Invoice error.");
-      if (tg?.openInvoice) {
-        tg.openInvoice(data.invoice_link, async (status) => {
-          if (status === "paid") {
-            await syncBalance();
-            showToast(lang === "ru" ? "Оплата прошла!" : "Payment completed!");
-          }
-        });
-      }
-    }
+@router.message(F.refunded_payment)
+async def on_refunded_payment(message: Message) -> None:
+    rp = message.refunded_payment
+    if not rp:
+        return
+    charge_id = rp.telegram_payment_charge_id
+    refunded_user_id: Optional[int] = None
+    deducted_stars = 0
 
-    function submitCustomDeposit() {
-      const val = document.getElementById("customDeposit").value;
-      deposit(val);
-    }
+    async with STATE_LOCK:
+        data = load_data()
+        rec = data["charges"].get(charge_id)
+        if rec and not rec.get("refunded"):
+            rec["refunded"] = True
+            refunded_user_id = int(rec["user_id"])
+            deducted_stars = int(rec["stars"])
+            u = get_user(data, refunded_user_id)
+            u["stars"] = int(u["stars"]) - deducted_stars
+            u["flagged"] = True
+            u["flag_reason"] = f"refund:{charge_id}"
+            for wd in data["withdrawals"]:
+                if int(wd["user_id"]) == refunded_user_id and wd["status"] == "pending":
+                    wd["status"] = "rejected"
+                    wd["admin_note"] = "refund_detected"
+                    append_user_tx(u, wd["id"], "withdraw", f"-{wd['stars']} ★", wd["wallet"], "rejected")
+            save_data(data)
 
-    async function investPlan(plan) {
-      const uid = getUserId();
-      if (!uid) return showToast("Open inside Telegram.");
-      const res = await fetch(`${API_BASE}/api/invest`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, user_id: uid }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error === "sold_out" ? "Pool is full." : "Not enough stars.");
-        return;
-      }
-      stats = {
-        stars: Number(data.stars ?? stats.stars),
-        promo_left: Number(data.promo_left ?? stats.promo_left),
-        invest_500_left: Number(data.invest_500_left ?? stats.invest_500_left),
-        invest_700_left: Number(data.invest_700_left ?? stats.invest_700_left),
-      };
-      addTx({ type: "invest", amount: `+${data.reward} ★`, detail: `${plan} ★`, status: "ok" });
-      renderUI();
-      showToast(lang === "ru" ? `Начислено: +${data.reward} ★` : `Credited: +${data.reward} ★`);
-    }
+    for admin_id in ADMIN_IDS:
+        try:
+            await bot.send_message(
+                admin_id,
+                f"🚨 <b>Refund обнаружен</b>\nUser: <code>{refunded_user_id}</code>\nStars: -{deducted_stars} ★\nАккаунт заморожен, заявки отменены.",
+                parse_mode="HTML",
+            )
+        except Exception:
+            pass
 
-    function submitWithdraw() {
-      setWdError("");
-      const stars = Math.floor(Number(document.getElementById("wdStars").value || 0));
-      const method = document.getElementById("wdMethod").value;
-      const wallet = document.getElementById("wdWallet").value.trim();
 
-      if (stars < 500 || !wallet) {
-        const msg = lang === "ru" ? "Минимум 500 ★ и укажите кошелёк." : "Min 500 ★ and wallet required.";
-        setWdError(msg);
-        return;
-      }
-      if (Number(stats.stars) < stars) {
-        const msg = lang === "ru" ? "Недостаточно звёзд на балансе." : "Insufficient balance.";
-        setWdError(msg);
-        showToast(msg);
-        return;
-      }
-      if (!tg?.sendData) {
-        const msg = "Open inside Telegram.";
-        setWdError(msg);
-        return;
-      }
+async def create_withdraw_record(
+    user_id: int,
+    stars: int,
+    method: str,
+    wallet: str,
+    lang: str = "ru",
+) -> Dict[str, Any]:
+    stars = int(stars)
+    wallet = wallet.strip()
+    wallet_key = normalize_wallet(wallet)
 
-      addTx({ type: "withdraw", amount: `-${stars} ★`, detail: wallet, method, status: "pending" });
-      tg.sendData(JSON.stringify({ type: "withdraw", stars, method, wallet, lang }));
-    }
+    if stars < MIN_WITHDRAW_STARS or not wallet_key:
+        return {"ok": False, "error": "invalid_input"}
 
-    loadTx();
-    renderUI();
-    syncBalance();
-  </script>
-</body>
-</html>
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        ts = now_ts()
+        vip_active = is_user_vip(u, ts)
+
+        banned_entry = data["banned_wallets"].get(wallet_key)
+        if banned_entry:
+            banned_entry["attempts"] = int(banned_entry.get("attempts", 0)) + 1
+            banned_entry["last_user_id"] = user_id
+            banned_entry["last_attempt_ts"] = ts
+            u["flagged"] = True
+            u["flag_reason"] = "banned_wallet_repeat"
+            save_data(data)
+            for admin_id in ADMIN_IDS:
+                try:
+                    await bot.send_message(
+                        admin_id,
+                        f"🚫 <b>Повтор заблокированного кошелька</b>\nUser: <code>{user_id}</code>\nWallet: <code>{wallet}</code>\nПопыток: {banned_entry['attempts']}",
+                        parse_mode="HTML",
+                    )
+                except Exception:
+                    pass
+            return {"ok": False, "error": "wallet_banned"}
+
+        if u["flagged"]:
+            return {"ok": False, "error": "account_flagged"}
+
+        if int(u["stars"]) < stars:
+            return {"ok": False, "error": "insufficient_balance"}
+
+        usd_amount = calc_withdraw_usd(stars, vip_active)
+        wd_id = f"wd_{uuid.uuid4().hex[:10]}"
+        u["stars"] = int(u["stars"]) - stars
+        u["lang"] = lang
+
+        wd_record = {
+            "id": wd_id,
+            "user_id": user_id,
+            "stars": stars,
+            "usd": usd_amount,
+            "method": method,
+            "wallet": wallet,
+            "wallet_key": wallet_key,
+            "is_vip": vip_active,
+            "status": "pending",
+            "created_ts": ts,
+            "created_at": now_iso(),
+            "paid_at": "",
+            "admin_note": "",
+        }
+        data["withdrawals"].append(wd_record)
+        append_user_tx(u, wd_id, "withdraw", f"-{stars} ★ (${usd_amount:.2f})", f"{method} • {wallet}", "pending")
+        save_data(data)
+
+    queue_label = "👑 VIP" if vip_active else "👤 Regular"
+    for admin_id in ADMIN_IDS:
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="✅ Pay", callback_data=f"wd_pay:{wd_id}"),
+                    InlineKeyboardButton(text="❌ Reject", callback_data=f"wd_rej:{wd_id}"),
+                    InlineKeyboardButton(text="🚫 Ban", callback_data=f"wd_ban:{wd_id}"),
+                ]
+            ]
+        )
+        try:
+            await bot.send_message(
+                admin_id,
+                f"💳 <b>Новая заявка ({queue_label})</b>\n"
+                f"ID: <code>{wd_id}</code>\n"
+                f"User: <code>{user_id}</code>\n"
+                f"Сумма: <b>{stars} ★</b> = <b>${usd_amount:.2f}</b>\n"
+                f"Метод: {method}\n"
+                f"Кошелёк: <code>{wallet}</code>\n"
+                f"Дата: {wd_record['created_at']}",
+                reply_markup=kb,
+                parse_mode="HTML",
+            )
+        except Exception:
+            pass
+
+    return {"ok": True, "withdrawal": wd_record}
+
+
+@router.message(F.web_app_data)
+async def on_web_app_data(message: Message) -> None:
+    if not message.from_user or not message.web_app_data:
+        return
+    user_id = message.from_user.id
+    try:
+        payload = json.loads(message.web_app_data.data)
+    except Exception:
+        return
+
+    if payload.get("type") == "withdraw":
+        res = await create_withdraw_record(
+            user_id=user_id,
+            stars=int(payload.get("stars", 0)),
+            method=str(payload.get("method", "Binance")),
+            wallet=str(payload.get("wallet", "")),
+            lang=str(payload.get("lang", "ru")),
+        )
+        if not res.get("ok"):
+            err = res.get("error")
+            if err == "insufficient_balance":
+                msg = "❌ Недостаточно звёзд на балансе."
+            elif err == "wallet_banned":
+                msg = "❌ Заявка отклонена. Обратитесь в поддержку."
+            elif err == "account_flagged":
+                msg = "❌ Аккаунт временно ограничен."
+            else:
+                msg = "❌ Проверьте сумму (от 500 ★) и кошелёк."
+            await message.answer(msg)
+            return
+
+        wd = res["withdrawal"]
+        await message.answer(
+            f"⏳ Заявка <code>{wd['id']}</code> отправлена на проверку.\n"
+            f"Сумма: <b>{wd['stars']} ★</b> (${wd['usd']:.2f})",
+            parse_mode="HTML",
+        )
+
+
+def format_queue_message(data: Dict[str, Any], vip_only: bool) -> str:
+    pending = [
+        w for w in data["withdrawals"]
+        if w["status"] == "pending" and bool(w.get("is_vip")) is vip_only
+    ]
+    pending.sort(key=lambda x: int(x.get("created_ts", 0)))
+    title = "👑 <b>Очередь VIP (по дате)</b>" if vip_only else "👤 <b>Обычная очередь (по дате)</b>"
+    if not pending:
+        return f"{title}\nЗаявок нет."
+    lines = [title]
+    for w in pending[:15]:
+        warn = " ⚠️" if normalize_wallet(w["wallet"]) in data["banned_wallets"] else ""
+        lines.append(
+            f"• <code>{w['id']}</code> | u:<code>{w['user_id']}</code> | "
+            f"<b>{w['stars']} ★</b> (${w['usd']:.2f}) | <code>{w['wallet']}</code>{warn} | {w['created_at']}"
+        )
+    return "\n".join(lines)
+
+
+@router.message(F.text == "/queues")
+async def cmd_queues(message: Message) -> None:
+    if not message.from_user or not is_admin(message.from_user.id):
+        return
+    async with STATE_LOCK:
+        data = load_data()
+    await message.answer(format_queue_message(data, True), parse_mode="HTML")
+    await message.answer(format_queue_message(data, False), parse_mode="HTML")
+
+
+@router.message(F.text == "/paid")
+async def cmd_paid(message: Message) -> None:
+    if not message.from_user or not is_admin(message.from_user.id):
+        return
+    async with STATE_LOCK:
+        data = load_data()
+    paid = [w for w in data["withdrawals"] if w["status"] == "paid"]
+    paid.sort(key=lambda x: int(x.get("created_ts", 0)), reverse=True)
+    if not paid:
+        await message.answer("✅ Выплаченных заявок пока нет.")
+        return
+    total_usd = sum(float(w.get("usd", 0.0)) for w in paid)
+    lines = [f"✅ <b>Выплачено (всего ${total_usd:.2f})</b>"]
+    for w in paid[:20]:
+        tag = "👑" if w.get("is_vip") else "👤"
+        lines.append(
+            f"{tag} <code>{w['id']}</code> | u:<code>{w['user_id']}</code> | "
+            f"${w['usd']:.2f} | <code>{w['wallet']}</code> | {w.get('paid_at') or w['created_at']}"
+        )
+    await message.answer("\n".join(lines), parse_mode="HTML")
+
+
+@router.message(F.text == "/banned")
+async def cmd_banned(message: Message) -> None:
+    if not message.from_user or not is_admin(message.from_user.id):
+        return
+    async with STATE_LOCK:
+        data = load_data()
+    bw = data["banned_wallets"]
+    if not bw:
+        await message.answer("🚫 Заблокированных кошельков нет.")
+        return
+    lines = ["🚫 <b>Заблокированные кошельки</b>"]
+    for k, info in list(bw.items())[:30]:
+        lines.append(
+            f"• <code>{info.get('wallet', k)}</code> | попыток: {info.get('attempts', 1)} | "
+            f"last user: <code>{info.get('last_user_id', 0)}</code>"
+        )
+    await message.answer("\n".join(lines), parse_mode="HTML")
+
+
+@router.callback_query(F.data.startswith("wd_"))
+async def on_wd_callback(callback: CallbackQuery) -> None:
+    if not callback.from_user or not is_admin(callback.from_user.id):
+        await callback.answer("Forbidden", show_alert=True)
+        return
+    parts = (callback.data or "").split(":", 1)
+    if len(parts) != 2:
+        return
+    action, wd_id = parts
+
+    notify_user_id: Optional[int] = None
+    notify_text = ""
+
+    async with STATE_LOCK:
+        data = load_data()
+        target = next((w for w in data["withdrawals"] if w["id"] == wd_id), None)
+        if not target:
+            await callback.answer("Not found", show_alert=True)
+            return
+
+        uid = int(target["user_id"])
+        u = get_user(data, uid)
+        wallet_key = normalize_wallet(target["wallet"])
+
+        if action == "wd_pay":
+            target["status"] = "paid"
+            target["paid_at"] = now_iso()
+            append_user_tx(u, wd_id, "withdraw", f"-{target['stars']} ★ (${target['usd']:.2f})", target["wallet"], "paid")
+            notify_user_id = uid
+            notify_text = f"✅ Вывод <code>{wd_id}</code> (${target['usd']:.2f}) оплачен."
+            status_msg = "Paid"
+        elif action == "wd_rej":
+            if target["status"] == "pending":
+                u["stars"] = int(u["stars"]) + int(target["stars"])
+            target["status"] = "rejected"
+            append_user_tx(u, wd_id, "withdraw", f"-{target['stars']} ★", target["wallet"], "rejected")
+            notify_user_id = uid
+            notify_text = f"❌ Вывод <code>{wd_id}</code> отклонён, звёзды возвращены."
+            status_msg = "Rejected"
+        elif action == "wd_ban":
+            if target["status"] == "pending":
+                u["stars"] = int(u["stars"]) + int(target["stars"])
+            target["status"] = "rejected"
+            u["flagged"] = True
+            u["flag_reason"] = "banned_wallet"
+            data["banned_wallets"][wallet_key] = {
+                "wallet": target["wallet"],
+                "banned_at": now_iso(),
+                "last_user_id": uid,
+                "last_attempt_ts": now_ts(),
+                "attempts": int(data["banned_wallets"].get(wallet_key, {}).get("attempts", 0)) + 1,
+            }
+            append_user_tx(u, wd_id, "withdraw", f"-{target['stars']} ★", target["wallet"], "rejected")
+            status_msg = "Banned"
+        else:
+            return
+
+        save_data(data)
+
+    if notify_user_id and notify_text:
+        try:
+            await bot.send_message(notify_user_id, notify_text, parse_mode="HTML")
+        except Exception:
+            pass
+
+    if callback.message:
+        try:
+            await callback.message.edit_text(
+                (callback.message.text or "") + f"\n\n<b>Статус: {status_msg}</b>",
+                parse_mode="HTML",
+            )
+        except Exception:
+            pass
+    await callback.answer(status_msg)
+
+
+async def api_balance(request: web.Request) -> web.Response:
+    try:
+        user_id = int(request.query.get("user_id", "0"))
+    except ValueError:
+        user_id = 0
+    async with STATE_LOCK:
+        data = load_data()
+        payload = user_payload(data, user_id)
+    return web.json_response(payload)
+
+
+async def api_invoice(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    stars = int(body.get("stars", 0))
+    if user_id <= 0 or stars < MIN_DEPOSIT_STARS:
+        return web.json_response({"error": "invalid_amount"}, status=400)
+
+    link = await bot.create_invoice_link(
+        title="Бриллиант — Stars",
+        description=f"Deposit {stars} Telegram Stars",
+        payload=f"dep:{user_id}:{stars}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(label=f"{stars} Stars", amount=stars)],
+    )
+    return web.json_response({"invoice_link": link})
+
+
+async def api_invest(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    plan_key = str(body.get("plan", ""))
+    plan = INVEST_PLANS.get(plan_key)
+    if user_id <= 0 or not plan:
+        return web.json_response({"error": "invalid_plan"}, status=400)
+
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        pool_key = plan["pool_key"]
+        pool_left = int(data["pools"].get(pool_key, 0))
+        if pool_left <= 0:
+            return web.json_response({"error": "sold_out"}, status=409)
+
+        cost = int(plan["cost"])
+        if int(u["stars"]) < cost:
+            return web.json_response({"error": "insufficient_balance"}, status=400)
+
+        reward = int(plan["promo_reward"] if pool_left > 0 else plan["default_reward"])
+        xp_gain = int(plan["vip_bonus_xp"]) * (2 if is_user_vip(u) else 1)
+
+        u["stars"] = int(u["stars"]) - cost + reward
+        u["xp"] = int(u["xp"]) + xp_gain
+        data["pools"][pool_key] = pool_left - 1
+
+        tx_id = f"inv_{uuid.uuid4().hex[:8]}"
+        append_user_tx(u, tx_id, "invest", f"+{reward} ★", f"Plan {cost} ★ (+{xp_gain} XP)", "done")
+        save_data(data)
+        payload = user_payload(data, user_id)
+        payload["reward"] = reward
+        payload["xp_gain"] = xp_gain
+
+    return web.json_response(payload)
+
+
+async def api_task_start(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    task_id = str(body.get("task_id", ""))
+    if user_id <= 0 or task_id not in TASKS_CATALOG:
+        return web.json_response({"error": "invalid_task"}, status=400)
+
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        u["task_starts"][task_id] = now_ts()
+        save_data(data)
+
+    return web.json_response({"ok": True, "started_at": now_ts()})
+
+
+async def api_task_verify(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    task_id = str(body.get("task_id", ""))
+    task = TASKS_CATALOG.get(task_id)
+    if user_id <= 0 or not task:
+        return web.json_response({"error": "invalid_task"}, status=400)
+
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        if task_id in u["completed_tasks"]:
+            return web.json_response({"error": "already_claimed"}, status=409)
+
+        claims = int(data["task_claims"].get(task_id, 0))
+        if claims >= int(task["max_claims"]):
+            return web.json_response({"error": "task_full"}, status=409)
+
+        started_at = int(u["task_starts"].get(task_id, 0))
+        elapsed = now_ts() - started_at
+        if task["platform"] != "TG" and (started_at <= 0 or elapsed < int(task["min_seconds"])):
+            return web.json_response(
+                {"error": "too_fast", "wait_seconds": max(1, int(task["min_seconds"]) - elapsed)},
+                status=429,
+            )
+
+    if task["platform"] == "TG" and task.get("chat_id"):
+        try:
+            member = await bot.get_chat_member(chat_id=task["chat_id"], user_id=user_id)
+            if member.status not in ("member", "administrator", "creator"):
+                return web.json_response({"error": "not_subscribed"}, status=403)
+        except Exception:
+            return web.json_response({"error": "check_failed"}, status=400)
+
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        if task_id in u["completed_tasks"]:
+            return web.json_response({"error": "already_claimed"}, status=409)
+
+        base_reward = int(task["reward"])
+        boosted_reward = base_reward + (1 if is_user_vip(u) else 0)
+        u["stars"] = int(u["stars"]) + boosted_reward
+        u["xp"] = int(u["xp"]) + 10
+        u["completed_tasks"].append(task_id)
+        data["task_claims"][task_id] = int(data["task_claims"].get(task_id, 0)) + 1
+
+        tx_id = f"tsk_{task_id}_{uuid.uuid4().hex[:6]}"
+        append_user_tx(u, tx_id, "task", f"+{boosted_reward} ★", task["platform"], "done")
+        save_data(data)
+        payload = user_payload(data, user_id)
+        payload["reward"] = boosted_reward
+
+    return web.json_response(payload)
+
+
+async def api_daily_drop(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    if user_id <= 0:
+        return web.json_response({"error": "invalid_user"}, status=400)
+
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        ts = now_ts()
+        if (ts - int(u["last_daily_drop_ts"])) < DAILY_DROP_COOLDOWN_SECONDS:
+            return web.json_response({"error": "cooldown"}, status=429)
+
+        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        yesterday = datetime.fromtimestamp(ts - 86400, tz=timezone.utc).strftime("%Y-%m-%d")
+        if u["last_streak_day"] == yesterday:
+            u["streak_count"] = int(u["streak_count"]) + 1
+        elif u["last_streak_day"] != today:
+            u["streak_count"] = 1
+        u["last_streak_day"] = today
+        u["last_daily_drop_ts"] = ts
+
+        xp_reward = 25 + min(int(u["streak_count"]) * 5, 50)
+        u["xp"] = int(u["xp"]) + xp_reward
+
+        tx_id = f"drp_{uuid.uuid4().hex[:8]}"
+        append_user_tx(u, tx_id, "drop", f"+{xp_reward} XP", f"Streak {u['streak_count']}d", "done")
+        save_data(data)
+        payload = user_payload(data, user_id)
+        payload["xp_reward"] = xp_reward
+
+    return web.json_response(payload)
+
+
+async def api_vip_activate(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    user_id = int(body.get("user_id", 0))
+    purchase_token = str(body.get("purchase_token", "")).strip()
+    if user_id <= 0 or not purchase_token:
+        return web.json_response({"error": "verification_required"}, status=400)
+
+    # Note: In production, validate purchase_token against Google Play Developer API
+    # before extending vip_until.
+    async with STATE_LOCK:
+        data = load_data()
+        u = get_user(data, user_id)
+        ts = now_ts()
+        current_until = max(int(u["vip_until"]), ts)
+        u["vip_until"] = current_until + VIP_DURATION_SECONDS
+        append_user_tx(u, f"vip_{uuid.uuid4().hex[:8]}", "vip", "VIP 7d", "Google Play $1.99", "done")
+        save_data(data)
+        payload = user_payload(data, user_id)
+
+    return web.json_response(payload)
+
+
+async def api_withdraw_create(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "bad_json"}, status=400)
+
+    res = await create_withdraw_record(
+        user_id=int(body.get("user_id", 0)),
+        stars=int(body.get("stars", 0)),
+        method=str(body.get("method", "Binance")),
+        wallet=str(body.get("wallet", "")),
+        lang=str(body.get("lang", "ru")),
+    )
+    if not res.get("ok"):
+        return web.json_response(res, status=400)
+    return web.json_response(res)
+
+
+@web.middleware
+async def cors_middleware(request: web.Request, handler: Any) -> web.StreamResponse:
+    if request.method == "OPTIONS":
+        resp = web.Response(status=204)
+    else:
+        resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
+
+async def main() -> None:
+    try:
+        await bot.set_chat_menu_button(
+            menu_button=MenuButtonWebApp(text="Open", web_app=WebAppInfo(url=WEB_APP_URL))
+        )
+    except Exception as exc:
+        logger.warning("Menu button setup skipped: %s", exc)
+
+    app = web.Application(middlewares=[cors_middleware])
+    app.router.add_get("/api/balance", api_balance)
+    app.router.add_post("/api/invoice", api_invoice)
+    app.router.add_post("/api/invest", api_invest)
+    app.router.add_post("/api/task/start", api_task_start)
+    app.router.add_post("/api/tasks/verify", api_task_verify)
+    app.router.add_post("/api/daily-drop", api_daily_drop)
+    app.router.add_post("/api/vip/activate", api_vip_activate)
+    app.router.add_post("/api/withdraw", api_withdraw_create)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", PORT)
+    await site.start()
+    logger.info("HTTP API listening on 0.0.0.0:%s", PORT)
+
+    try:
+        await dp.start_polling(bot)
+    finally:
+        await runner.cleanup()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
