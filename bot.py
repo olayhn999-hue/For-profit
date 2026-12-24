@@ -2,6 +2,7 @@ import os
 import json
 import asyncio
 from pathlib import Path
+from aiohttp import web
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
 from aiogram.types import (
@@ -25,6 +26,7 @@ BOT_TOKEN = require_env("BOT_TOKEN")
 WEB_APP_URL = require_env("WEB_APP_URL")
 ADMIN_ID_RAW = os.environ.get("ADMIN_ID", "").strip()
 ADMIN_ID = int(ADMIN_ID_RAW) if ADMIN_ID_RAW.isdigit() else 0
+PORT = int(os.environ.get("PORT", "8080"))
 
 DATA_FILE = Path("data.json")
 STAR_PRICE_USD = 9 / 500
@@ -105,7 +107,7 @@ async def cb_buy_stars(callback: types.CallbackQuery):
         chat_id=callback.from_user.id,
         title=f"Бриллиант — {amount} ★",
         description=f"Пополнение баланса на {amount} звёзд",
-        payload=f"deposit:{amount}",
+        payload=f"deposit:{amount}:{callback.from_user.id}",
         currency="XTR",
         prices=[LabeledPrice(label=f"{amount} ★", amount=amount)],
     )
@@ -120,18 +122,19 @@ async def pre_checkout_handler(pre_checkout_query: PreCheckoutQuery):
 @dp.message(F.successful_payment)
 async def successful_payment_handler(message: types.Message):
     payload = message.successful_payment.invoice_payload
-    if payload.startswith("deposit:"):
-        amount = int(payload.split(":")[1])
+    parts = payload.split(":")
+    if len(parts) >= 2 and parts[0] == "deposit":
+        amount = int(parts[1])
+        uid = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else message.from_user.id
         db = load_db()
-        user = get_user(db, message.from_user.id)
+        user = get_user(db, uid)
         user["stars"] += amount
         save_db(db)
 
-        msg = (
-            "✅ Пополнение подтверждено! Начислено "
-            f"<b>{amount} ★</b>. Баланс: <b>{user['stars']} ★</b>."
+        await message.answer(
+            f"✅ Пополнение подтверждено! Начислено <b>{amount} ★</b>. Баланс: <b>{user['stars']} ★</b>.",
+            parse_mode="HTML",
         )
-        await message.answer(msg, parse_mode="HTML")
 
 
 @dp.message(lambda m: m.web_app_data is not None)
@@ -148,51 +151,6 @@ async def webapp_data_handler(message: types.Message):
     user = get_user(db, message.from_user.id)
     user["lang"] = lang
 
-    if req_type == "deposit_invoice":
-        amount = max(MIN_DEPOSIT, int(data.get("stars", MIN_DEPOSIT)))
-        save_db(db)
-        await message.bot.send_invoice(
-            chat_id=message.from_user.id,
-            title=f"Бриллиант — {amount} ★",
-            description=f"Deposit {amount} stars",
-            payload=f"deposit:{amount}",
-            currency="XTR",
-            prices=[LabeledPrice(label=f"{amount} ★", amount=amount)],
-        )
-        return
-
-    if req_type == "task":
-        task_id = str(data.get("task", ""))
-        if task_id and not user["tasks"].get(task_id):
-            user["tasks"][task_id] = True
-            user["stars"] += 5
-            save_db(db)
-        await message.answer(
-            "Task reward recorded: +5 ★." if lang == "en" else "Награда за задание учтена: +5 ★."
-        )
-        return
-
-    if req_type == "invest":
-        if user["stars"] < 300:
-            await message.answer(
-                "Not enough stars to invest (300 ★ required)."
-                if lang == "en"
-                else "Недостаточно звёзд для инвестиций (нужно 300 ★)."
-            )
-            return
-        promo = db["promo_left"] > 0
-        ret = 450 if promo else 350
-        user["stars"] = user["stars"] - 300 + ret
-        if promo:
-            db["promo_left"] -= 1
-        save_db(db)
-        await message.answer(
-            f"Investment completed! Credited {ret} ★. Balance: {user['stars']} ★."
-            if lang == "en"
-            else f"Инвестиция выполнена! Начислено {ret} ★. Баланс: {user['stars']} ★."
-        )
-        return
-
     if req_type == "withdraw":
         stars = int(data.get("stars", 0))
         method = str(data.get("method", "")).strip()
@@ -201,16 +159,14 @@ async def webapp_data_handler(message: types.Message):
         if stars < MIN_WITHDRAW or not wallet:
             await message.answer(
                 "Minimum withdrawal is 500 ★ and wallet is required."
-                if lang == "en"
-                else "Минимум для вывода 500 ★, укажите кошелёк."
+                if lang == "en" else "Минимум для вывода 500 ★, укажите кошелёк."
             )
             return
 
         if user["stars"] < stars:
             await message.answer(
                 "Not enough stars on your balance."
-                if lang == "en"
-                else "Недостаточно звёзд на балансе."
+                if lang == "en" else "Недостаточно звёзд на балансе."
             )
             return
 
@@ -248,9 +204,6 @@ async def webapp_data_handler(message: types.Message):
                 f"Кошелёк: <code>{wallet}</code>"
             )
             await bot.send_message(ADMIN_ID, admin_text, reply_markup=admin_kb, parse_mode="HTML")
-        return
-
-    save_db(db)
 
 
 @dp.callback_query(F.data.startswith(("wd_ok:", "wd_no:")))
@@ -297,6 +250,43 @@ async def admin_withdraw_decision(callback: types.CallbackQuery):
     await callback.answer("Готово")
 
 
+@web.middleware
+async def cors_middleware(request, handler):
+    if request.method == "OPTIONS":
+        resp = web.Response(status=204)
+    else:
+        resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "POST, GET, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    return resp
+
+
+async def create_invoice_api(request: web.Request):
+    body = await request.json()
+    stars = int(body.get("stars", MIN_DEPOSIT))
+    user_id = int(body.get("user_id", 0))
+    if stars < MIN_DEPOSIT:
+        return web.json_response({"error": "min_100"}, status=400)
+
+    link = await bot.create_invoice_link(
+        title=f"Бриллиант — {stars} ★",
+        description=f"Пополнение баланса на {stars} звёзд",
+        payload=f"deposit:{stars}:{user_id}",
+        provider_token="",
+        currency="XTR",
+        prices=[LabeledPrice(label=f"{stars} ★", amount=stars)],
+    )
+    return web.json_response({"invoice_link": link})
+
+
+async def user_balance_api(request: web.Request):
+    uid = request.query.get("user_id", "0")
+    db = load_db()
+    user = get_user(db, int(uid)) if uid.isdigit() else {"stars": 0}
+    return web.json_response({"stars": user["stars"], "promo_left": db["promo_left"]})
+
+
 async def main():
     await bot.set_chat_menu_button(
         menu_button=MenuButtonWebApp(
@@ -304,7 +294,17 @@ async def main():
             web_app=WebAppInfo(url=WEB_APP_URL),
         )
     )
-    print("Бот Бриллиант запущен...")
+
+    app = web.Application(middlewares=[cors_middleware])
+    app.router.add_post("/api/invoice", create_invoice_api)
+    app.router.add_get("/api/balance", user_balance_api)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", PORT)
+    await site.start()
+
+    print(f"Бот Бриллиант запущен (API on :{PORT})...")
     await dp.start_polling(bot)
 
 
