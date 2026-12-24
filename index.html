@@ -194,8 +194,7 @@
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand();
 
-    // بدّل الرابط هذا برابط الخدمة متاعك على Railway بعد تفعيل Networking -> Generate Domain
-    const API_BASE = "https://YOUR-RAILWAY-DOMAIN.up.railway.app";
+    const API_BASE = "https://for-profit-production.up.railway.app";
 
     const STAR_PRICE_USD = 9 / 500;
     const MIN_DEPOSIT = 100;
@@ -338,7 +337,7 @@
 
     async function syncBalanceFromServer() {
       const uid = tg.initDataUnsafe?.user?.id;
-      if (!uid || API_BASE.includes("YOUR-RAILWAY-DOMAIN")) return;
+      if (!uid) return;
       try {
         const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`);
         const data = await res.json();
@@ -359,7 +358,7 @@
       closeDepositModal();
 
       const uid = tg.initDataUnsafe?.user?.id || 0;
-      if (tg.openInvoice && !API_BASE.includes("YOUR-RAILWAY-DOMAIN")) {
+      if (tg.openInvoice) {
         try {
           const res = await fetch(`${API_BASE}/api/invoice`, {
             method: "POST",
@@ -382,8 +381,8 @@
       }
 
       showToast("homeToast", state.lang === "en"
-        ? "Configure API_BASE to open Stars sheet inside the app."
-        : "Укажите API_BASE для открытия оплаты внутри приложения.");
+        ? "Could not open Stars invoice."
+        : "Не удалось открыть счёт Telegram Stars.");
     }
 
     function submitCustomDeposit() {
