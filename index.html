@@ -15,6 +15,8 @@
       --gold: #f5b942;
       --gold-text: #1a1204;
       --accent: #3b82f6;
+      --danger: #ef4444;
+      --ok: #22c55e;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; }
@@ -84,6 +86,18 @@
     }
     .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .custom-dep { display: flex; gap: 8px; margin-top: 10px; }
+    .custom-dep input { margin-bottom: 0; flex: 1; }
+    .custom-dep button {
+      background: var(--gold);
+      color: var(--gold-text);
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .btn-dark {
       background: var(--card-2);
       color: var(--text);
@@ -102,6 +116,30 @@
       padding: 12px;
       margin-bottom: 10px;
       font-size: 14px;
+    }
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+    }
+    .tx-sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .tx-pending { color: var(--gold); font-weight: 700; }
+    .tx-ok { color: var(--ok); font-weight: 700; }
+    .alert-err {
+      margin-top: 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: none;
     }
     .toast {
       position: fixed;
@@ -163,6 +201,17 @@
           <button class="btn-dark" onclick="deposit(500)">500 ★</button>
           <button class="btn-dark" onclick="deposit(700)">700 ★</button>
         </div>
+        <div class="custom-dep">
+          <input id="customDeposit" type="number" min="100" step="1" placeholder="Custom stars (min 100)" />
+          <button id="btnCustomDeposit" onclick="submitCustomDeposit()">Deposit</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title" id="txTitle">Transactions</div>
+        <div class="tx-list" id="txList">
+          <div class="desc" id="txEmpty">No transactions yet.</div>
+        </div>
       </div>
     </section>
 
@@ -213,6 +262,7 @@
         <input id="wdStars" type="number" min="500" step="1" value="500" placeholder="Stars (min 500)" />
         <input id="wdWallet" type="text" placeholder="Wallet / Pay ID" />
         <button class="btn-gold" id="wdBtn" onclick="submitWithdraw()">Request Withdraw</button>
+        <div class="alert-err" id="wdError"></div>
       </div>
     </section>
   </main>
@@ -236,9 +286,55 @@
 
     let lang = "en";
     let stats = { stars: 0, promo_left: 100, invest_500_left: 50, invest_700_left: 20 };
+    let transactions = [];
 
     function getUserId() {
       return Number(tg?.initDataUnsafe?.user?.id || 0);
+    }
+
+    function loadTx() {
+      try {
+        const raw = localStorage.getItem(`brilliant_tx_${getUserId()}`);
+        transactions = raw ? JSON.parse(raw) : [];
+      } catch {
+        transactions = [];
+      }
+    }
+
+    function addTx(item) {
+      transactions.unshift({ ...item, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      transactions = transactions.slice(0, 20);
+      try {
+        localStorage.setItem(`brilliant_tx_${getUserId()}`, JSON.stringify(transactions));
+      } catch {}
+      renderTx();
+    }
+
+    function renderTx() {
+      const box = document.getElementById("txList");
+      const isRu = lang === "ru";
+      if (!transactions.length) {
+        box.innerHTML = `<div class="desc">${isRu ? "Пока нет операций." : "No transactions yet."}</div>`;
+        return;
+      }
+      box.innerHTML = transactions.map(t => {
+        const label = t.type === "withdraw"
+          ? (isRu ? `Вывод (${t.method})` : `Withdraw (${t.method})`)
+          : (isRu ? "Инвестиция" : "Investment");
+        const statusCls = t.status === "ok" ? "tx-ok" : "tx-pending";
+        const statusTxt = t.status === "ok"
+          ? (isRu ? "Готово" : "Done")
+          : (isRu ? "В проверке" : "Pending");
+        return `
+          <div class="tx-item">
+            <div>
+              <div><strong>${label}</strong></div>
+              <div class="tx-sub">${t.detail || ""} • ${t.time}</div>
+            </div>
+            <div class="${statusCls}">${t.amount} • ${statusTxt}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function showToast(msg) {
@@ -249,11 +345,23 @@
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
+    function setWdError(msg) {
+      const el = document.getElementById("wdError");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
     function switchTab(name, btn) {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       document.getElementById(`tab-${name}`).classList.add("active");
       document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+      setWdError("");
     }
 
     function renderUI() {
@@ -261,6 +369,9 @@
       document.getElementById("langBtn").textContent = isRu ? "RU" : "EN";
       document.getElementById("balance").textContent = stats.stars;
       document.getElementById("homeBalanceLbl").textContent = isRu ? "Ваш баланс" : "Balance";
+      document.getElementById("customDeposit").placeholder = isRu ? "Своя сумма (от 100 ★)" : "Custom stars (min 100)";
+      document.getElementById("btnCustomDeposit").textContent = isRu ? "Пополнить" : "Deposit";
+      document.getElementById("txTitle").textContent = isRu ? "История операций" : "Transactions";
 
       document.getElementById("navHome").textContent = isRu ? "Главная" : "Home";
       document.getElementById("navTasks").textContent = isRu ? "Задания" : "Tasks";
@@ -316,6 +427,7 @@
         ? "Вывод (от 500 ★ = $9.00)"
         : "Withdraw (min 500 ★ = $9.00)";
       document.getElementById("wdBtn").textContent = isRu ? "Запросить вывод" : "Request Withdraw";
+      renderTx();
     }
 
     function toggleLang() {
@@ -342,12 +454,16 @@
     }
 
     async function deposit(stars) {
+      const amount = Math.floor(Number(stars || 0));
+      if (amount < 100) {
+        return showToast(lang === "ru" ? "Минимум для пополнения 100 ★" : "Minimum deposit is 100 ★");
+      }
       const uid = getUserId();
       if (!uid) return showToast("Open inside Telegram.");
       const res = await fetch(`${API_BASE}/api/invoice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stars, user_id: uid }),
+        body: JSON.stringify({ stars: amount, user_id: uid }),
       });
       const data = await res.json();
       if (!data.invoice_link) return showToast("Invoice error.");
@@ -359,6 +475,11 @@
           }
         });
       }
+    }
+
+    function submitCustomDeposit() {
+      const val = document.getElementById("customDeposit").value;
+      deposit(val);
     }
 
     async function investPlan(plan) {
@@ -380,18 +501,39 @@
         invest_500_left: Number(data.invest_500_left ?? stats.invest_500_left),
         invest_700_left: Number(data.invest_700_left ?? stats.invest_700_left),
       };
+      addTx({ type: "invest", amount: `+${data.reward} ★`, detail: `${plan} ★`, status: "ok" });
       renderUI();
       showToast(lang === "ru" ? `Начислено: +${data.reward} ★` : `Credited: +${data.reward} ★`);
     }
 
     function submitWithdraw() {
-      const stars = Number(document.getElementById("wdStars").value || 0);
+      setWdError("");
+      const stars = Math.floor(Number(document.getElementById("wdStars").value || 0));
       const method = document.getElementById("wdMethod").value;
       const wallet = document.getElementById("wdWallet").value.trim();
-      if (!tg?.sendData) return showToast("Open inside Telegram.");
+
+      if (stars < 500 || !wallet) {
+        const msg = lang === "ru" ? "Минимум 500 ★ и укажите кошелёк." : "Min 500 ★ and wallet required.";
+        setWdError(msg);
+        return;
+      }
+      if (Number(stats.stars) < stars) {
+        const msg = lang === "ru" ? "Недостаточно звёзд на балансе." : "Insufficient balance.";
+        setWdError(msg);
+        showToast(msg);
+        return;
+      }
+      if (!tg?.sendData) {
+        const msg = "Open inside Telegram.";
+        setWdError(msg);
+        return;
+      }
+
+      addTx({ type: "withdraw", amount: `-${stars} ★`, detail: wallet, method, status: "pending" });
       tg.sendData(JSON.stringify({ type: "withdraw", stars, method, wallet, lang }));
     }
 
+    loadTx();
     renderUI();
     syncBalance();
   </script>
