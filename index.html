@@ -171,11 +171,11 @@
   <div class="modal" id="depositModal">
     <div class="card modal-box">
       <h3 id="depositTitle">Пополнение звёзд</h3>
-      <p class="muted" id="depositSub">Выберите пакет от 100 ★ или введите сумму для счёта Telegram Stars.</p>
+      <p class="muted" id="depositSub">Выберите пакет от 100 ★ или введите сумму для оплаты внутри приложения.</p>
       <div class="grid-2" id="depositPacks"></div>
       <input type="number" id="customDepositStars" min="100" step="50" placeholder="100" />
       <div style="margin-top:10px">
-        <button class="btn btn-blue" id="customDepositBtn" onclick="submitCustomDeposit()">Счёт от 100 ★</button>
+        <button class="btn btn-blue" id="customDepositBtn" onclick="submitCustomDeposit()">Оплатить от 100 ★</button>
       </div>
       <div style="margin-top:10px">
         <button class="btn btn-ghost" id="closeModalBtn" onclick="closeDepositModal()">Закрыть</button>
@@ -193,6 +193,9 @@
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand();
+
+    // بدّل الرابط هذا برابط الخدمة متاعك على Railway بعد تفعيل Networking -> Generate Domain
+    const API_BASE = "https://YOUR-RAILWAY-DOMAIN.up.railway.app";
 
     const STAR_PRICE_USD = 9 / 500;
     const MIN_DEPOSIT = 100;
@@ -219,9 +222,9 @@
         minWithdraw: "Мин. вывод: 500 ★ ($9.00)", withdrawTitle: "Конвертация и вывод",
         methodLabel: "Способ вывода", walletPh: "Binance ID / BEP20 адрес",
         withdrawBtn: "Запросить вывод", depositTitle: "Пополнение звёзд",
-        depositSub: "Выберите пакет от 100 ★ или введите сумму для счёта Telegram Stars.",
-        payPack: (n) => `${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
-        customDepositBtn: "Счёт от 100 ★",
+        depositSub: "Выберите пакет от 100 ★ или введите сумму для оплаты внутри приложения.",
+        payPack: (n) => `${n} ★`,
+        customDepositBtn: "Оплатить от 100 ★",
         minDepositErr: "Минимальное пополнение — 100 ★.",
         close: "Закрыть",
         nav: ["Главная", "Задания", "Инвест", "Вывод"],
@@ -244,9 +247,9 @@
         minWithdraw: "Min. withdraw: 500 ★ ($9.00)", withdrawTitle: "Convert & Withdraw",
         methodLabel: "Withdrawal method", walletPh: "Binance ID / BEP20 address",
         withdrawBtn: "Request withdrawal", depositTitle: "Deposit Stars",
-        depositSub: "Choose a pack from 100 ★ or enter an amount for a Telegram Stars invoice.",
-        payPack: (n) => `${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
-        customDepositBtn: "Invoice from 100 ★",
+        depositSub: "Choose a pack from 100 ★ or enter an amount to pay inside the app.",
+        payPack: (n) => `${n} ★`,
+        customDepositBtn: "Pay from 100 ★",
         minDepositErr: "Minimum deposit is 100 ★.",
         close: "Close",
         nav: ["Home", "Tasks", "Invest", "Withdraw"],
@@ -333,7 +336,20 @@
     function openDepositModal() { document.getElementById("depositModal").classList.add("open"); }
     function closeDepositModal() { document.getElementById("depositModal").classList.remove("open"); }
 
-    function submitDeposit(stars) {
+    async function syncBalanceFromServer() {
+      const uid = tg.initDataUnsafe?.user?.id;
+      if (!uid || API_BASE.includes("YOUR-RAILWAY-DOMAIN")) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`);
+        const data = await res.json();
+        if (typeof data.stars === "number") state.stars = data.stars;
+        if (typeof data.promo_left === "number") state.promoLeft = data.promo_left;
+        save();
+        render();
+      } catch (_) {}
+    }
+
+    async function submitDeposit(stars) {
       const amount = Number(stars);
       if (!Number.isFinite(amount) || amount < MIN_DEPOSIT) {
         closeDepositModal();
@@ -341,8 +357,33 @@
         return;
       }
       closeDepositModal();
-      sendToBot({ type: "deposit_invoice", stars: amount, lang: state.lang });
-      try { tg.close(); } catch (_) {}
+
+      const uid = tg.initDataUnsafe?.user?.id || 0;
+      if (tg.openInvoice && !API_BASE.includes("YOUR-RAILWAY-DOMAIN")) {
+        try {
+          const res = await fetch(`${API_BASE}/api/invoice`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ stars: amount, user_id: uid })
+          });
+          const data = await res.json();
+          if (data.invoice_link) {
+            tg.openInvoice(data.invoice_link, async (status) => {
+              if (status === "paid") {
+                await syncBalanceFromServer();
+                showToast("homeToast", state.lang === "en"
+                  ? `Paid ${amount} ★! Balance updated.`
+                  : `Оплачено ${amount} ★! Баланс обновлён.`);
+              }
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+
+      showToast("homeToast", state.lang === "en"
+        ? "Configure API_BASE to open Stars sheet inside the app."
+        : "Укажите API_BASE для открытия оплаты внутри приложения.");
     }
 
     function submitCustomDeposit() {
@@ -392,6 +433,7 @@
     }
 
     render();
+    syncBalanceFromServer();
   </script>
 </body>
 </html>
