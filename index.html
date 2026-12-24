@@ -14,7 +14,6 @@
       --gold: #f5b942;
       --text: #f3f6fa;
       --muted: #8fa1b5;
-      --ok: #27c488;
       --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -96,7 +95,6 @@
     <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
   </header>
 
-  <!-- 1. الرئيسية -->
   <section class="panel active" id="tab-home">
     <div class="card">
       <div class="badge" id="rateBadge">500 ★ = $9.00</div>
@@ -109,18 +107,16 @@
       </div>
     </div>
     <div class="card">
-      <div class="muted" id="homeHint">Пополняйте звёзды от 100 ★ с ручной проверкой, выполняйте задания или инвестируйте.</div>
+      <div class="muted" id="homeHint">Пополняйте звёзды от 100 ★ через Telegram Stars, выполняйте задания или инвестируйте.</div>
       <div class="toast" id="homeToast"></div>
     </div>
   </section>
 
-  <!-- 2. المهام -->
   <section class="panel" id="tab-tasks">
     <div class="card">
       <div class="badge">+5 ★</div>
       <h3 id="tasksTitle">Задания за подписку</h3>
       <p class="muted" id="tasksDesc">Подпишитесь на каналы Telegram и Facebook, чтобы получить +5 звёзд.</p>
-
       <div class="task-row">
         <div>
           <div style="font-weight:700">Telegram Channel #1</div>
@@ -128,7 +124,6 @@
         </div>
         <button class="btn btn-blue" style="width:auto;padding:9px 14px" id="task-tg1" onclick="claimTask('tg1','https://t.me/')">+5 ★</button>
       </div>
-
       <div class="task-row">
         <div>
           <div style="font-weight:700">Facebook Page #1</div>
@@ -140,7 +135,6 @@
     </div>
   </section>
 
-  <!-- 3. الاستثمار -->
   <section class="panel" id="tab-invest">
     <div class="card">
       <div class="badge" id="promoBadge">Первые 100 пользователей</div>
@@ -154,23 +148,19 @@
     </div>
   </section>
 
-  <!-- 4. السحب والتحويل -->
   <section class="panel" id="tab-withdraw">
     <div class="card">
       <div class="badge" id="minWithdrawBadge">Мин. вывод: 500 ★ ($9.00)</div>
       <h3 id="withdrawTitle">Конвертация и вывод</h3>
       <p class="muted" id="withdrawCalc">500 ★ = $9.00 • 100 ★ = $1.80 • Ваш баланс: 0 ★ ($0.00)</p>
-
       <label class="muted" style="display:block;margin-top:12px" id="methodLabel">Способ вывода</label>
       <select id="withdrawMethod">
         <option value="Binance">Binance</option>
         <option value="USDT (BEP20)">USDT (BEP20)</option>
       </select>
-
       <input type="text" id="walletAddress" placeholder="Binance ID / BEP20 Address" />
       <input type="number" id="withdrawStars" min="500" step="50" placeholder="500" oninput="updateWithdrawPreview()" />
       <div class="muted" style="margin-top:8px" id="withdrawUsdPreview">≈ $0.00</div>
-
       <div style="margin-top:12px">
         <button class="btn btn-primary" id="withdrawBtn" onclick="submitWithdraw()">Запросить вывод</button>
       </div>
@@ -178,15 +168,14 @@
     </div>
   </section>
 
-  <!-- نافذة الإيداع اليدوي -->
   <div class="modal" id="depositModal">
     <div class="card modal-box">
       <h3 id="depositTitle">Пополнение звёзд</h3>
-      <p class="muted" id="depositSub">Выберите пакет от 100 ★ или введите сумму. Заявка отправится на ручную проверку.</p>
+      <p class="muted" id="depositSub">Выберите пакет от 100 ★ или введите сумму для счёта Telegram Stars.</p>
       <div class="grid-2" id="depositPacks"></div>
       <input type="number" id="customDepositStars" min="100" step="50" placeholder="100" />
       <div style="margin-top:10px">
-        <button class="btn btn-blue" id="customDepositBtn" onclick="submitCustomDeposit()">Отправить от 100 ★</button>
+        <button class="btn btn-blue" id="customDepositBtn" onclick="submitCustomDeposit()">Счёт от 100 ★</button>
       </div>
       <div style="margin-top:10px">
         <button class="btn btn-ghost" id="closeModalBtn" onclick="closeDepositModal()">Закрыть</button>
@@ -205,7 +194,7 @@
     const tg = window.Telegram.WebApp;
     tg.ready(); tg.expand();
 
-    const STAR_PRICE_USD = 9 / 500; // 0.018
+    const STAR_PRICE_USD = 9 / 500;
     const MIN_DEPOSIT = 100;
     const MIN_WITHDRAW = 500;
     const packs = [100, 300, 500, 1000];
@@ -221,7 +210,7 @@
       ru: {
         brand: "Бриллиант", sw: "EN",
         balLabel: "Ваш баланс звёзд", depositOpen: "⭐ Пополнить", quickWithdraw: "💸 Вывод",
-        homeHint: "Пополняйте звёзды от 100 ★ с ручной проверкой, выполняйте задания или инвестируйте.",
+        homeHint: "Пополняйте звёзды от 100 ★ через Telegram Stars, выполняйте задания или инвестируйте.",
         tasksTitle: "Задания за подписку", tasksDesc: "Подпишитесь на каналы Telegram и Facebook, чтобы получить +5 звёзд.",
         promoBadge: "Первые 100 пользователей", investTitle: "Инвестиции в звёзды",
         investDesc: "Вложите 300 ★ и получите 450 ★ (для первых 100 пользователей). После лимита: 300 ★ → 350 ★.",
@@ -230,24 +219,23 @@
         minWithdraw: "Мин. вывод: 500 ★ ($9.00)", withdrawTitle: "Конвертация и вывод",
         methodLabel: "Способ вывода", walletPh: "Binance ID / BEP20 адрес",
         withdrawBtn: "Запросить вывод", depositTitle: "Пополнение звёзд",
-        depositSub: "Выберите пакет от 100 ★ или введите сумму. Заявка отправится на ручную проверку.",
-        payPack: (n) => `Оплатить ${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
-        customDepositBtn: "Отправить от 100 ★",
+        depositSub: "Выберите пакет от 100 ★ или введите сумму для счёта Telegram Stars.",
+        payPack: (n) => `${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
+        customDepositBtn: "Счёт от 100 ★",
         minDepositErr: "Минимальное пополнение — 100 ★.",
         close: "Закрыть",
         nav: ["Главная", "Задания", "Инвест", "Вывод"],
-        pendingDeposit: (n) => `Заявка на пополнение ${n} ★ отправлена и находится на проверке.`,
         taskDone: "Подписка засчитана: +5 ★",
         noStars: "Недостаточно звёзд.",
         investOk: (ret) => `Инвестиция принята! Начислено ${ret} ★.`,
         minErr: "Минимум для вывода — 500 ★.",
         walletErr: "Введите адрес кошелька или Binance ID.",
-        pendingWithdraw: (n, m) => `Заявка на вывод ${n} ★ (${m}) отправлена и находится на проверке.`
+        pendingWithdraw: (n, m) => `Заявка на вывод ${n} ★ (${m}) отправлена на ручную проверку.`
       },
       en: {
         brand: "Brilliant", sw: "RU",
         balLabel: "Your stars balance", depositOpen: "⭐ Deposit", quickWithdraw: "💸 Withdraw",
-        homeHint: "Deposit stars starting from 100 ★ with manual review, complete tasks, or invest.",
+        homeHint: "Deposit stars from 100 ★ via Telegram Stars, complete tasks, or invest.",
         tasksTitle: "Subscription Tasks", tasksDesc: "Join Telegram and Facebook channels to earn +5 stars.",
         promoBadge: "First 100 users", investTitle: "Stars Investment",
         investDesc: "Invest 300 ★ and get 450 ★ (first 100 users). After limit: 300 ★ → 350 ★.",
@@ -256,31 +244,28 @@
         minWithdraw: "Min. withdraw: 500 ★ ($9.00)", withdrawTitle: "Convert & Withdraw",
         methodLabel: "Withdrawal method", walletPh: "Binance ID / BEP20 address",
         withdrawBtn: "Request withdrawal", depositTitle: "Deposit Stars",
-        depositSub: "Choose a pack from 100 ★ or enter an amount. Request will be sent for manual review.",
-        payPack: (n) => `Pay ${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
-        customDepositBtn: "Submit from 100 ★",
+        depositSub: "Choose a pack from 100 ★ or enter an amount for a Telegram Stars invoice.",
+        payPack: (n) => `${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
+        customDepositBtn: "Invoice from 100 ★",
         minDepositErr: "Minimum deposit is 100 ★.",
         close: "Close",
         nav: ["Home", "Tasks", "Invest", "Withdraw"],
-        pendingDeposit: (n) => `Deposit request for ${n} ★ has been submitted and is under review.`,
         taskDone: "Task completed: +5 ★",
         noStars: "Not enough stars.",
         investOk: (ret) => `Investment active! Credited ${ret} ★.`,
         minErr: "Minimum withdrawal is 500 ★.",
         walletErr: "Enter your wallet address or Binance ID.",
-        pendingWithdraw: (n, m) => `Withdrawal request for ${n} ★ (${m}) has been submitted and is under review.`
+        pendingWithdraw: (n, m) => `Withdrawal request for ${n} ★ (${m}) sent for manual review.`
       }
     };
 
     function save() { localStorage.setItem("brilliant_state", JSON.stringify(state)); }
     function t() { return i18n[state.lang]; }
-
     function showToast(id, msg) {
       const el = document.getElementById(id);
       el.textContent = msg;
       el.style.display = "block";
     }
-
     function sendToBot(payload) {
       try { tg.sendData(JSON.stringify(payload)); } catch (_) {}
     }
@@ -356,8 +341,8 @@
         return;
       }
       closeDepositModal();
-      showToast("homeToast", t().pendingDeposit(amount));
-      sendToBot({ type: "deposit", stars: amount, usd: +(amount * STAR_PRICE_USD).toFixed(2), lang: state.lang });
+      sendToBot({ type: "deposit_invoice", stars: amount, lang: state.lang });
+      try { tg.close(); } catch (_) {}
     }
 
     function submitCustomDeposit() {
