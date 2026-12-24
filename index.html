@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,6 @@
       --muted: #98a5bc;
       --gold: #f5b942;
       --gold-text: #1a1204;
-      --accent: #3b82f6;
       --danger: #ef4444;
       --ok: #22c55e;
       --border: rgba(255, 255, 255, 0.08);
@@ -25,7 +24,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 86px;
+      padding-bottom: 88px;
     }
     header {
       position: sticky;
@@ -36,7 +35,7 @@
       align-items: center;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(11, 15, 23, 0.94);
+      background: rgba(11, 15, 23, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -228,7 +227,7 @@
       💎 <span>Бриллиант</span>
       <span class="vip-pill" id="vipPill">VIP</span>
     </div>
-    <select class="lang-select" id="langSelect" onchange="setLang(this.value)">
+    <select class="lang-select" id="langSelect" aria-label="Language">
       <option value="ru">RU</option>
       <option value="en">EN</option>
       <option value="ar">AR</option>
@@ -249,14 +248,14 @@
           <div class="chip" id="rateChip">500 ★ = $6.00</div>
         </div>
         <div class="grid-2">
-          <button class="btn-dark" onclick="deposit(100)">100 ★</button>
-          <button class="btn-dark" onclick="deposit(300)">300 ★</button>
-          <button class="btn-dark" onclick="deposit(500)">500 ★</button>
-          <button class="btn-dark" onclick="deposit(700)">700 ★</button>
+          <button class="btn-dark" type="button" data-dep="100">100 ★</button>
+          <button class="btn-dark" type="button" data-dep="300">300 ★</button>
+          <button class="btn-dark" type="button" data-dep="500">500 ★</button>
+          <button class="btn-dark" type="button" data-dep="700">700 ★</button>
         </div>
         <div class="custom-dep">
           <input id="customDeposit" type="number" min="100" step="1" placeholder="Своя сумма (от 100 ★)" />
-          <button id="btnCustomDeposit" onclick="submitCustomDeposit()">Пополнить</button>
+          <button id="btnCustomDeposit" type="button">Пополнить</button>
         </div>
       </div>
 
@@ -266,7 +265,7 @@
             <div class="title" id="dropTitle">Ежедневный бонус</div>
             <div class="desc" id="dropDesc" style="margin-bottom:0;">Забирайте XP и поддерживайте серию.</div>
           </div>
-          <button class="btn-dark btn-sm" id="btnDrop" onclick="claimDailyDrop()">Забрать</button>
+          <button class="btn-dark btn-sm" id="btnDrop" type="button">Забрать</button>
         </div>
       </div>
 
@@ -275,7 +274,7 @@
         <div class="title" id="vipTitle">VIP статус (7 дней)</div>
         <div class="desc" id="vipDesc">Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.</div>
         <input id="vipTokenInput" type="text" placeholder="Google Play Purchase Token" style="margin-bottom:8px;" />
-        <button class="btn-gold" id="btnVip" onclick="activateVip()">Активировать VIP ($1.99)</button>
+        <button class="btn-gold" id="btnVip" type="button">Активировать VIP ($1.99)</button>
       </div>
 
       <div class="card">
@@ -299,7 +298,7 @@
         <h2 class="title">300 ★ → 320 ★</h2>
         <p class="desc" id="desc300">Старт с бонусом XP и привилегиями.</p>
         <div class="slots" id="slots300">Мест: 100 / 100</div>
-        <button class="btn-gold" id="btn300" onclick="investPlan('300')">Инвестировать 300 ★</button>
+        <button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button>
       </div>
 
       <div class="card">
@@ -307,7 +306,7 @@
         <h2 class="title">500 ★ → 540 ★</h2>
         <p class="desc" id="desc500">Приоритет и расширенный бонус XP.</p>
         <div class="slots" id="slots500">Мест: 50 / 50</div>
-        <button class="btn-gold" id="btn500" onclick="investPlan('500')">Инвестировать 500 ★</button>
+        <button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button>
       </div>
 
       <div class="card">
@@ -315,7 +314,7 @@
         <h2 class="title">700 ★ → 760 ★</h2>
         <p class="desc" id="desc700">Максимальный пакет и XP буст.</p>
         <div class="slots" id="slots700">Мест: 20 / 20</div>
-        <button class="btn-gold" id="btn700" onclick="investPlan('700')">Инвестировать 700 ★</button>
+        <button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button>
       </div>
     </section>
 
@@ -326,13 +325,13 @@
           <option value="Binance">Binance</option>
           <option value="USDT (BEP20)">USDT (BEP20)</option>
         </select>
-        <input id="wdStars" type="number" min="500" step="1" value="500" oninput="updateWdPreview()" placeholder="Звёзды (от 500)" />
+        <input id="wdStars" type="number" min="500" step="1" value="500" placeholder="Звёзды (от 500)" />
         <div class="preview-box">
           <span id="wdPreviewLbl">К получению:</span>
           <strong id="wdPreviewVal">$6.00</strong>
         </div>
         <input id="wdWallet" type="text" placeholder="Кошелёк / Pay ID" />
-        <button class="btn-gold" id="wdBtn" onclick="submitWithdraw()">Запросить вывод</button>
+        <button class="btn-gold" id="wdBtn" type="button">Запросить вывод</button>
         <div class="alert-err" id="wdError"></div>
       </div>
     </section>
@@ -341,18 +340,17 @@
   <div class="toast" id="toast"></div>
 
   <nav>
-    <button class="active" data-tab="home" onclick="switchTab('home', this)">★ <span id="navHome">Главная</span></button>
-    <button data-tab="tasks" onclick="switchTab('tasks', this)">📢 <span id="navTasks">Задания</span></button>
-    <button data-tab="invest" onclick="switchTab('invest', this)">📈 <span id="navInvest">Инвест</span></button>
-    <button data-tab="withdraw" onclick="switchTab('withdraw', this)">💳 <span id="navWithdraw">Вывод</span></button>
+    <button class="active" type="button" data-tab="home">★ <span id="navHome">Главная</span></button>
+    <button type="button" data-tab="tasks">📢 <span id="navTasks">Задания</span></button>
+    <button type="button" data-tab="invest">📈 <span id="navInvest">Инвест</span></button>
+    <button type="button" data-tab="withdraw">💳 <span id="navWithdraw">Вывод</span></button>
   </nav>
 
   <script>
     const API_BASE = "https://for-profit-production.up.railway.app";
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
-      tg.ready();
-      tg.expand();
+      try { tg.ready(); tg.expand(); } catch (_) {}
     }
 
     const I18N = {
@@ -437,14 +435,16 @@
     };
 
     const TASKS = [
-      { id: "tg_sponsor_1", label: "TG • Sponsor Channel", url: "https://t.me/telegram", reward: 5, waitSec: 5 },
-      { id: "yt_partner_1", label: "YT • Partner Video", url: "https://youtube.com", reward: 3, waitSec: 20 },
-      { id: "x_partner_1", label: "X • Partner Account", url: "https://x.com", reward: 3, waitSec: 15 },
-      { id: "fb_partner_1", label: "FB • Partner Page", url: "https://facebook.com", reward: 3, waitSec: 15 },
-      { id: "ig_partner_1", label: "IG • Partner Profile", url: "https://instagram.com", reward: 3, waitSec: 15 }
+      { id: "tg_sponsor_1", label: "TG • Sponsor Channel", url: "https://t.me/telegram", reward: 5 },
+      { id: "yt_partner_1", label: "YT • Partner Video", url: "https://youtube.com", reward: 3 },
+      { id: "x_partner_1", label: "X • Partner Account", url: "https://x.com", reward: 3 },
+      { id: "fb_partner_1", label: "FB • Partner Page", url: "https://facebook.com", reward: 3 },
+      { id: "ig_partner_1", label: "IG • Partner Profile", url: "https://instagram.com", reward: 3 }
     ];
 
-    let lang = "ru";
+    let lang = localStorage.getItem("brilliant_lang") || "ru";
+    if (!I18N[lang]) lang = "ru";
+
     let state = {
       stars: 0, xp: 0, is_vip: false, streak_count: 0,
       daily_drop_ready: true, withdraw_rate_per_500: 6.0,
@@ -453,18 +453,18 @@
     };
 
     function getUserId() {
-      return Number(tg?.initDataUnsafe?.user?.id || 0);
+      return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0);
+    }
+
+    function apiHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      const initData = tg && tg.initData ? tg.initData : "";
+      if (initData) headers["X-Telegram-Init-Data"] = initData;
+      return headers;
     }
 
     function t(key) {
       return (I18N[lang] && I18N[lang][key]) || I18N.ru[key] || key;
-    }
-
-    function setLang(newLang) {
-      lang = I18N[newLang] ? newLang : "ru";
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      renderUI();
     }
 
     function showToast(msg) {
@@ -481,7 +481,325 @@
       el.textContent = msg || "";
     }
 
-    function switchTab(name, btn) {
+    function setLang(newLang) {
+      lang = I18N[newLang] ? newLang : "ru";
+      try { localStorage.setItem("brilliant_lang", lang); } catch (_) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      renderUI();
+    }
+
+    function switchTab(name) {
       document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
-      document.getElementById(`tab-${name}`).classList.add("active");
-      document.qu
+      const target = document.getElementById("tab-" + name);
+      if (target) target.classList.add("active");
+      document.querySelectorAll("nav button").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === name);
+      });
+      setWdError("");
+    }
+
+    function updateWdPreview() {
+      const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0)));
+      const rate = Number(state.withdraw_rate_per_500 || 6.0);
+      const usd = ((stars / 500) * rate).toFixed(2);
+      document.getElementById("wdPreviewVal").textContent = "$" + usd;
+    }
+
+    function renderTx() {
+      const box = document.getElementById("txList");
+      const list = state.transactions || [];
+      if (!list.length) {
+        box.innerHTML = `<div class="desc">${t("txEmpty")}</div>`;
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const st = item.status || "pending";
+        const cls = (st === "paid" || st === "done") ? "tx-done" : (st === "rejected" ? "tx-rejected" : "tx-pending");
+        const stLbl = t("st_" + st) || st;
+        return `
+          <div class="tx-item">
+            <div>
+              <div><strong>${item.amount}</strong></div>
+              <div class="tx-sub">${item.detail || ""} • ${item.time || ""}</div>
+            </div>
+            <div class="${cls}">${stLbl}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTasks() {
+      const box = document.getElementById("tasksList");
+      box.innerHTML = TASKS.map(task => {
+        const done = (state.completed_tasks || []).includes(task.id);
+        return `
+          <div class="tx-item">
+            <div>
+              <div><strong>${task.label}</strong></div>
+              <div class="tx-sub">+${task.reward} ★</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-dark btn-sm" type="button" data-task-open="${task.id}" data-url="${task.url}">${t("open")}</button>
+              <button class="lang-select btn-sm" type="button" data-task-verify="${task.id}" ${done ? "disabled style='opacity:.5;'" : ""}>${done ? t("done") : t("verify")}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUI() {
+      document.getElementById("langSelect").value = lang;
+      document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
+      document.getElementById("homeBalanceLbl").textContent = t("bal");
+      document.getElementById("balance").textContent = state.stars;
+      document.getElementById("xpChip").textContent = "XP: " + state.xp;
+      document.getElementById("streakChip").textContent = "Streak: " + state.streak_count + "d";
+      document.getElementById("rateChip").textContent = "500 ★ = $" + Number(state.withdraw_rate_per_500).toFixed(2);
+      document.getElementById("customDeposit").placeholder = t("customPh");
+      document.getElementById("btnCustomDeposit").textContent = t("depBtn");
+
+      document.getElementById("dropTitle").textContent = t("dropTitle");
+      document.getElementById("dropDesc").textContent = t("dropDesc");
+      const dropBtn = document.getElementById("btnDrop");
+      dropBtn.textContent = state.daily_drop_ready ? t("dropBtn") : t("dropWait");
+      dropBtn.disabled = !state.daily_drop_ready;
+
+      document.getElementById("vipTitle").textContent = t("vipTitle");
+      document.getElementById("vipDesc").textContent = t("vipDesc");
+      document.getElementById("btnVip").textContent = t("vipBtn");
+
+      document.getElementById("txTitle").textContent = t("txTitle");
+      document.getElementById("tasksTitle").textContent = t("tasksTitle");
+      document.getElementById("tasksDesc").textContent = t("tasksDesc");
+
+      document.getElementById("slots300").textContent = t("slots") + ": " + state.promo_left + " / 100";
+      document.getElementById("slots500").textContent = t("slots") + ": " + state.invest_500_left + " / 50";
+      document.getElementById("slots700").textContent = t("slots") + ": " + state.invest_700_left + " / 20";
+      document.getElementById("btn300").textContent = t("investBtn") + " 300 ★";
+      document.getElementById("btn500").textContent = t("investBtn") + " 500 ★";
+      document.getElementById("btn700").textContent = t("investBtn") + " 700 ★";
+      document.getElementById("btn300").disabled = state.promo_left <= 0;
+      document.getElementById("btn500").disabled = state.invest_500_left <= 0;
+      document.getElementById("btn700").disabled = state.invest_700_left <= 0;
+
+      document.getElementById("wdTitle").textContent = t("wdTitle");
+      document.getElementById("wdPreviewLbl").textContent = t("wdPreview");
+      document.getElementById("wdWallet").placeholder = t("wdPh");
+      document.getElementById("wdBtn").textContent = t("wdBtn");
+
+      document.getElementById("navHome").textContent = t("navHome");
+      document.getElementById("navTasks").textContent = t("navTasks");
+      document.getElementById("navInvest").textContent = t("navInvest");
+      document.getElementById("navWithdraw").textContent = t("navWithdraw");
+
+      updateWdPreview();
+      renderTx();
+      renderTasks();
+    }
+
+    async function syncState() {
+      const uid = getUserId();
+      try {
+        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`, {
+          headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {}
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        state = Object.assign({}, state, data);
+        renderUI();
+      } catch (_) {}
+    }
+
+    async function deposit(stars) {
+      const amount = Math.floor(Number(stars || 0));
+      if (amount < 100) return showToast(t("customPh"));
+      const uid = getUserId();
+      if (!uid) return showToast(t("errTg"));
+      try {
+        const res = await fetch(`${API_BASE}/api/invoice`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, stars: amount })
+        });
+        const data = await res.json();
+        if (!data.invoice_link || !tg || !tg.openInvoice) return showToast("Invoice error");
+        tg.openInvoice(data.invoice_link, async (status) => {
+          if (status === "paid") {
+            await syncState();
+            showToast(t("st_done"));
+          }
+        });
+      } catch (_) {
+        showToast("Network error");
+      }
+    }
+
+    async function claimDailyDrop() {
+      const uid = getUserId();
+      if (!uid) return showToast(t("errTg"));
+      try {
+        const res = await fetch(`${API_BASE}/api/daily-drop`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(t("dropWait"));
+        state = Object.assign({}, state, data);
+        renderUI();
+        showToast("+" + data.xp_reward + " XP");
+      } catch (_) {
+        showToast("Network error");
+      }
+    }
+
+    async function activateVip() {
+      const uid = getUserId();
+      const token = document.getElementById("vipTokenInput").value.trim();
+      if (!uid) return showToast(t("errTg"));
+      if (!token) return showToast("Token required");
+      try {
+        const res = await fetch(`${API_BASE}/api/vip/activate`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, purchase_token: token })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error || "VIP error");
+        state = Object.assign({}, state, data);
+        renderUI();
+        showToast("VIP 7d");
+      } catch (_) {
+        showToast("Network error");
+      }
+    }
+
+    async function startTask(taskId, url) {
+      const uid = getUserId();
+      if (uid) {
+        fetch(`${API_BASE}/api/task/start`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, task_id: taskId })
+        }).catch(() => {});
+      }
+      if (url.indexOf("t.me/") !== -1 && tg && tg.openTelegramLink) tg.openTelegramLink(url);
+      else if (tg && tg.openLink) tg.openLink(url);
+      else window.open(url, "_blank");
+    }
+
+    async function verifyTask(taskId) {
+      const uid = getUserId();
+      if (!uid) return showToast(t("errTg"));
+      try {
+        const res = await fetch(`${API_BASE}/api/tasks/verify`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, task_id: taskId })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error || "Verify error");
+        state = Object.assign({}, state, data);
+        renderUI();
+        showToast("+" + data.reward + " ★");
+      } catch (_) {
+        showToast("Network error");
+      }
+    }
+
+    async function investPlan(plan) {
+      const uid = getUserId();
+      if (!uid) return showToast(t("errTg"));
+      try {
+        const res = await fetch(`${API_BASE}/api/invest`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, plan })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error === "sold_out" ? t("soldOut") : t("errBal"));
+        state = Object.assign({}, state, data);
+        renderUI();
+        showToast("+" + data.reward + " ★");
+      } catch (_) {
+        showToast("Network error");
+      }
+    }
+
+    async function submitWithdraw() {
+      setWdError("");
+      const stars = Math.floor(Number(document.getElementById("wdStars").value || 0));
+      const method = document.getElementById("wdMethod").value;
+      const wallet = document.getElementById("wdWallet").value.trim();
+
+      if (stars < 500 || !wallet) {
+        setWdError(t("errMin"));
+        return;
+      }
+      if (Number(state.stars) < stars) {
+        setWdError(t("errBal"));
+        showToast(t("errBal"));
+        return;
+      }
+
+      const uid = getUserId();
+      if (!uid) {
+        setWdError(t("errTg"));
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/withdraw`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, stars, method, wallet, lang })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setWdError(data.error === "insufficient_balance" ? t("errBal") : (data.error || "Error"));
+          return;
+        }
+        await syncState();
+        showToast(t("st_pending"));
+        switchTab("home");
+      } catch (_) {
+        if (tg && tg.sendData) {
+          tg.sendData(JSON.stringify({ type: "withdraw", stars, method, wallet, lang }));
+        } else {
+          setWdError(t("errTg"));
+        }
+      }
+    }
+
+    document.getElementById("langSelect").addEventListener("change", (e) => setLang(e.target.value));
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll("button[data-dep]").forEach(btn => {
+      btn.addEventListener("click", () => deposit(btn.dataset.dep));
+    });
+    document.getElementById("btnCustomDeposit").addEventListener("click", () => {
+      deposit(document.getElementById("customDeposit").value);
+    });
+    document.getElementById("btnDrop").addEventListener("click", claimDailyDrop);
+    document.getElementById("btnVip").addEventListener("click", activateVip);
+    document.querySelectorAll("button[data-plan]").forEach(btn => {
+      btn.addEventListener("click", () => investPlan(btn.dataset.plan));
+    });
+    document.getElementById("wdStars").addEventListener("input", updateWdPreview);
+    document.getElementById("wdBtn").addEventListener("click", submitWithdraw);
+    document.getElementById("tasksList").addEventListener("click", (e) => {
+      const openBtn = e.target.closest("button[data-task-open]");
+      if (openBtn) return startTask(openBtn.dataset.taskOpen, openBtn.dataset.url);
+      const verBtn = e.target.closest("button[data-task-verify]");
+      if (verBtn) return verifyTask(verBtn.dataset.taskVerify);
+    });
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    renderUI();
+    syncState();
+  </script>
+</body>
+</html>
