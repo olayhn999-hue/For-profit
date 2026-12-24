@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Прибыль</title>
-  <!-- مكتبة Telegram WebApp -->
+  <title>Бриллиант</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
@@ -62,7 +61,7 @@
 <body>
 
   <header>
-    <div class="brand" id="appTitle">Прибыль</div>
+    <div class="brand" id="appTitle">Бриллиант</div>
     <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
   </header>
 
@@ -77,12 +76,12 @@
 
     const texts = {
       ru: {
-        title: "Прибыль",
+        title: "Бриллиант",
         empty: "Приложение готово. Скоро здесь появится контент.",
         switchBtn: "EN"
       },
       en: {
-        title: "Pribyl",
+        title: "Brilliant",
         empty: "The app is ready. Content will be added soon.",
         switchBtn: "RU"
       }
@@ -93,6 +92,7 @@
     function toggleLanguage() {
       currentLang = currentLang === "ru" ? "en" : "ru";
       document.documentElement.lang = currentLang;
+      document.title = texts[currentLang].title;
       document.getElementById("appTitle").textContent = texts[currentLang].title;
       document.getElementById("emptyText").textContent = texts[currentLang].empty;
       document.getElementById("langToggle").textContent = texts[currentLang].switchBtn;
