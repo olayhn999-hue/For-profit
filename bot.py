@@ -1,40 +1,49 @@
+import os
 import asyncio
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-# حط التوكن متاع البوت متاعك من @BotFather
-BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
 
-# حط رابط الاستضافة متاع ملف index.html (لازم يكون HTTPS)
-WEB_APP_URL = "https://your-domain.com/index.html"
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
+
+
+BOT_TOKEN = require_env("BOT_TOKEN")
+WEB_APP_URL = require_env("WEB_APP_URL")
+BOT_NAME = require_env("BOT_NAME")
+START_BUTTON_TEXT = require_env("START_BUTTON_TEXT")
+WELCOME_TEXT = require_env("WELCOME_TEXT")
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
+
 
 @dp.message(CommandStart())
 async def start_handler(message: types.Message):
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(
-                text="🚀 Открыть Прибыль",
+                text=START_BUTTON_TEXT,
                 web_app=WebAppInfo(url=WEB_APP_URL)
             )
         ]
     ])
 
     await message.answer(
-        text=(
-            "Добро пожаловать в <b>Прибыль</b>!\n\n"
-            "Нажмите кнопку ниже, чтобы открыть приложение."
-        ),
+        text=WELCOME_TEXT,
         reply_markup=keyboard,
         parse_mode="HTML"
     )
 
+
 async def main():
-    print("Бот Прибыль запущен...")
+    print(f"Бот {BOT_NAME} запущен...")
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
