@@ -34,7 +34,7 @@ if not BOT_TOKEN:
 
 WEB_APP_URL = os.getenv(
     "WEB_APP_URL",
-    "https://olayhn999-hue.github.io/For-profit/?v=7",
+    "https://olayhn999-hue.github.io/For-profit/?v=8",
 ).strip()
 START_IMAGE_URL = os.getenv("START_IMAGE_URL", "").strip()
 CRYPTO_BEP20_ADDRESS = os.getenv(
@@ -94,7 +94,7 @@ def calc_withdraw_usd(stars: int, is_vip: bool) -> float:
 
 
 def is_admin(user_id: int) -> bool:
-    return user_id in ADMIN_IDS
+    return int(user_id) in ADMIN_IDS
 
 
 def verify_telegram_init_data(init_data: str) -> Optional[Dict[str, Any]]:
@@ -122,8 +122,16 @@ def verify_telegram_init_data(init_data: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def resolve_verified_user_id(request: web.Request, body: Optional[Dict[str, Any]] = None, allow_public_read: bool = False) -> Optional[int]:
-    init_data = (request.headers.get("X-Telegram-Init-Data") or (body.get("init_data") if isinstance(body, dict) else "") or "").strip()
+def resolve_verified_user_id(
+    request: web.Request,
+    body: Optional[Dict[str, Any]] = None,
+    allow_public_read: bool = False,
+) -> Optional[int]:
+    init_data = (
+        request.headers.get("X-Telegram-Init-Data")
+        or (body.get("init_data") if isinstance(body, dict) else "")
+        or ""
+    ).strip()
     user_obj = verify_telegram_init_data(init_data)
     if user_obj is not None:
         return int(user_obj["id"])
@@ -366,6 +374,36 @@ async def apply_withdraw_action(wd_id: str, action: str) -> Optional[Dict[str, A
     return target
 
 
+async def apply_vip_crypto_action(sub_id: str, action: str) -> Optional[Dict[str, Any]]:
+    notify_uid = None
+    notify_txt = ""
+    async with STATE_LOCK:
+        data = load_data()
+        sub = next((s for s in data.get("vip_submissions", []) if s.get("id") == sub_id), None)
+        if not sub or sub.get("status") != "pending":
+            return None
+        uid = int(sub["user_id"])
+        u = get_user(data, uid)
+        if action == "approve":
+            sub["status"] = "approved"
+            sub["reviewed_at"] = now_iso()
+            u["vip_until"] = max(int(u.get("vip_until", 0)), now_ts()) + VIP_DURATION_SECONDS
+            append_user_tx(u, sub_id, "vip", "VIP 7d", f"Crypto {sub.get('ref', '')}", "done")
+            notify_uid, notify_txt = uid, "✅ تم تأكيد اشتراك VIP (7 أيام) بنجاح."
+        elif action == "reject":
+            sub["status"] = "rejected"
+            sub["reviewed_at"] = now_iso()
+            append_user_tx(u, sub_id, "vip", "VIP Crypto", f"Crypto {sub.get('ref', '')}", "rejected")
+            notify_uid, notify_txt = uid, "❌ تم رفض طلب VIP Crypto. تحقق من Transaction ID / Order ID."
+        save_data(data)
+    if notify_uid and notify_txt:
+        try:
+            await bot.send_message(notify_uid, notify_txt)
+        except Exception:
+            pass
+    return sub
+
+
 async def create_withdraw_record(user_id: int, stars: int, method: str, wallet: str, lang: str = "ru") -> Dict[str, Any]:
     stars = int(stars)
     wallet = wallet.strip()
@@ -420,48 +458,17 @@ async def cmd_admin(message: Message) -> None:
         data = load_data()
     vip_p = sum(1 for w in data["withdrawals"] if w["status"] == "pending" and w.get("is_vip"))
     reg_p = sum(1 for w in data["withdrawals"] if w["status"] == "pending" and not w.get("is_vip"))
+    vip_crypto_p = sum(1 for s in data.get("vip_submissions", []) if s.get("status") == "pending")
     paid = [w for w in data["withdrawals"] if w["status"] == "paid"]
     total_usd = sum(float(w.get("usd", 0.0)) for w in paid)
     await message.answer(
-        f"🛡️ <b>Admin</b>\n👑 VIP Pending: <b>{vip_p}</b> | 👤 Normal Pending: <b>{reg_p}</b>\n"
+        f"🛡️ <b>Admin Panel</b>\n"
+        f"👑 VIP Withdraw Pending: <b>{vip_p}</b>\n"
+        f"👤 Normal Withdraw Pending: <b>{reg_p}</b>\n"
+        f"💎 VIP Crypto Pending: <b>{vip_crypto_p}</b>\n"
         f"✅ Paid: <b>{len(paid)}</b> (${total_usd:.2f}) | 🚫 Banned: <b>{len(data['banned_wallets'])}</b>",
         parse_mode="HTML",
     )
-
-
-@router.message(F.text == "/queues")
-async def cmd_queues(message: Message) -> None:
-    if not message.from_user or not is_admin(message.from_user.id):
-        return
-    async with STATE_LOCK:
-        data = load_data()
-    for vip_only, title in [(True, "👑 VIP Pending"), (False, "👤 Normal Pending")]:
-        rows = [w for w in data["withdrawals"] if w["status"] == "pending" and bool(w.get("is_vip")) is vip_only]
-        rows.sort(key=lambda x: int(x.get("created_ts", 0)))
-        txt = f"<b>{title}</b>\n" + ("\n".join(f"• <code>{w['id']}</code> u:<code>{w['user_id']}</code> ${w['usd']:.2f}" for w in rows[:15]) or "Empty")
-        await message.answer(txt, parse_mode="HTML")
-
-
-@router.message(F.text == "/paid")
-async def cmd_paid(message: Message) -> None:
-    if not message.from_user or not is_admin(message.from_user.id):
-        return
-    async with STATE_LOCK:
-        data = load_data()
-    rows = [w for w in data["withdrawals"] if w["status"] == "paid"]
-    txt = "<b>✅ Paid</b>\n" + ("\n".join(f"• <code>{w['id']}</code> ${w['usd']:.2f} <code>{w['wallet']}</code>" for w in rows[:20]) or "Empty")
-    await message.answer(txt, parse_mode="HTML")
-
-
-@router.message(F.text == "/banned")
-async def cmd_banned(message: Message) -> None:
-    if not message.from_user or not is_admin(message.from_user.id):
-        return
-    async with STATE_LOCK:
-        data = load_data()
-    bw = data["banned_wallets"]
-    txt = "<b>🚫 Banned</b>\n" + ("\n".join(f"• <code>{v.get('wallet', k)}</code> ({v.get('attempts', 1)})" for k, v in list(bw.items())[:25]) or "Empty")
-    await message.answer(txt, parse_mode="HTML")
 
 
 @router.callback_query(F.data.startswith("wd_"))
@@ -479,6 +486,22 @@ async def on_wd_callback(callback: CallbackQuery) -> None:
     target = await apply_withdraw_action(parts[1], action)
     if not target:
         await callback.answer("Not found", show_alert=True)
+        return
+    await callback.answer(action.upper())
+
+
+@router.callback_query(F.data.startswith("vipc_"))
+async def on_vipc_callback(callback: CallbackQuery) -> None:
+    if not callback.from_user or not is_admin(callback.from_user.id):
+        await callback.answer("Forbidden", show_alert=True)
+        return
+    parts = (callback.data or "").split(":", 1)
+    if len(parts) != 2:
+        return
+    action = "approve" if parts[0] == "vipc_ok" else "reject"
+    res = await apply_vip_crypto_action(parts[1], action)
+    if not res:
+        await callback.answer("Already handled", show_alert=True)
         return
     await callback.answer(action.upper())
 
@@ -506,6 +529,7 @@ async def api_admin_queues(request: web.Request) -> web.Response:
             "regular_pending": [w for w in wds if w["status"] == "pending" and not w.get("is_vip")],
             "vip_paid": [w for w in wds if w["status"] == "paid" and w.get("is_vip")],
             "regular_paid": [w for w in wds if w["status"] == "paid" and not w.get("is_vip")],
+            "vip_crypto_pending": [s for s in data.get("vip_submissions", []) if s.get("status") == "pending"],
             "banned_count": len(data["banned_wallets"]),
         })
 
@@ -519,12 +543,13 @@ async def api_admin_action(request: web.Request) -> web.Response:
     body = await request.json()
     wd_id = str(body.get("wd_id", ""))
     action = str(body.get("action", ""))
+    if action in ("vip_approve", "vip_reject"):
+        res = await apply_vip_crypto_action(wd_id, "approve" if action == "vip_approve" else "reject")
+        return web.json_response({"ok": bool(res)}, status=200 if res else 404)
     if action not in ("pay", "reject", "ban"):
         return web.json_response({"error": "invalid_action"}, status=400)
     res = await apply_withdraw_action(wd_id, action)
-    if not res:
-        return web.json_response({"error": "not_found"}, status=404)
-    return web.json_response({"ok": True, "withdrawal": res})
+    return web.json_response({"ok": bool(res)}, status=200 if res else 404)
 
 
 async def api_invoice(request: web.Request) -> web.Response:
@@ -642,20 +667,38 @@ async def api_vip_activate(request: web.Request) -> web.Response:
     uid = resolve_verified_user_id(request, body=body)
     if not uid:
         return web.json_response({"error": "unauthorized"}, status=401)
-    token = str(body.get("purchase_token", "")).strip()
+    ref = str(body.get("purchase_token", "") or body.get("tx_id", "") or body.get("order_id", "")).strip()
     channel = str(body.get("channel", "google_play")).strip()
-    if not token:
-        return web.json_response({"error": "verification_required"}, status=400)
+    if not ref or len(ref) < 5:
+        return web.json_response({"error": "ref_required"}, status=400)
     async with STATE_LOCK:
         data = load_data()
         u = get_user(data, uid)
         ts = now_ts()
         if channel == "crypto":
-            data["vip_submissions"].append({"user_id": uid, "ref": token, "ts": ts, "status": "pending"})
-            append_user_tx(u, f"vipc_{uuid.uuid4().hex[:6]}", "vip", "VIP Crypto", token, "pending")
+            norm_ref = ref.lower()
+            used = any(
+                str(s.get("ref", "")).lower() == norm_ref and s.get("status") in ("pending", "approved")
+                for s in data.get("vip_submissions", [])
+            )
+            if used:
+                return web.json_response({"error": "duplicate_ref"}, status=409)
+            sub_id = f"vipc_{uuid.uuid4().hex[:8]}"
+            data.setdefault("vip_submissions", []).append({
+                "id": sub_id, "user_id": uid, "ref": ref, "ts": ts, "created_at": now_iso(), "status": "pending"
+            })
+            append_user_tx(u, sub_id, "vip", "VIP Crypto", f"ID: {ref}", "pending")
             save_data(data)
-            await notify_admins(f"💎 <b>VIP Crypto Ref</b> u:<code>{uid}</code> <code>{token}</code>")
+            kb = InlineKeyboardMarkup(inline_keyboard=[[
+                InlineKeyboardButton(text="✅ Approve VIP", callback_data=f"vipc_ok:{sub_id}"),
+                InlineKeyboardButton(text="❌ Reject VIP", callback_data=f"vipc_no:{sub_id}"),
+            ]])
+            await notify_admins(
+                f"💎 <b>VIP Crypto Pending</b>\nID: <code>{sub_id}</code> | u:<code>{uid}</code>\nTx / Order ID: <code>{ref}</code>",
+                reply_markup=kb,
+            )
             return web.json_response(user_payload(data, uid))
+
         u["vip_until"] = max(int(u["vip_until"]), ts) + VIP_DURATION_SECONDS
         append_user_tx(u, f"vip_{uuid.uuid4().hex[:6]}", "vip", "VIP 7d", "Google Play $1.99", "done")
         save_data(data)
