@@ -13,360 +13,86 @@
       --text: #f3f6fc;
       --muted: #98a5bc;
       --gold: #f5b942;
-      --gold-2: #ff7a59;
       --gold-text: #161105;
-      --accent: #3b82f6;
       --danger: #ef4444;
       --ok: #22c55e;
       --border: rgba(255, 255, 255, 0.09);
       --brand-grad: linear-gradient(135deg, #f5b942, #f59e0b);
     }
-    body[data-theme="ocean"] {
-      --gold: #38bdf8;
-      --gold-2: #2563eb;
-      --gold-text: #06131f;
-      --brand-grad: linear-gradient(135deg, #38bdf8, #2563eb);
-    }
-    body[data-theme="emerald"] {
-      --gold: #34d399;
-      --gold-2: #059669;
-      --gold-text: #051b14;
-      --brand-grad: linear-gradient(135deg, #34d399, #059669);
-    }
-    body[data-theme="rose"] {
-      --gold: #fb7185;
-      --gold-2: #db2777;
-      --gold-text: #220711;
-      --brand-grad: linear-gradient(135deg, #fb7185, #db2777);
-    }
-    body[data-theme="multicolor"] {
-      --gold: #f5b942;
-      --gold-2: #ec4899;
-      --gold-text: #140f07;
-      --brand-grad: linear-gradient(90deg, #f5b942, #ec4899, #38bdf8, #34d399);
-    }
+    body[data-theme="ocean"] { --gold: #38bdf8; --gold-text: #06131f; --brand-grad: linear-gradient(135deg, #38bdf8, #2563eb); }
+    body[data-theme="emerald"] { --gold: #34d399; --gold-text: #051b14; --brand-grad: linear-gradient(135deg, #34d399, #059669); }
+    body[data-theme="rose"] { --gold: #fb7185; --gold-text: #220711; --brand-grad: linear-gradient(135deg, #fb7185, #db2777); }
+    body[data-theme="multicolor"] { --gold: #f5b942; --gold-text: #140f07; --brand-grad: linear-gradient(90deg, #f5b942, #ec4899, #38bdf8, #34d399); }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 92px;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      background: rgba(11, 15, 23, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(11, 15, 23, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
-    .brand-mark {
-      background: var(--brand-grad);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .vip-pill {
-      display: none;
-      background: rgba(245, 185, 66, 0.18);
-      color: var(--gold);
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
+    .brand-mark { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .vip-pill { display: none; background: rgba(245, 185, 66, 0.18); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.45); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
     .vip-pill.active { display: inline-block; }
-    .header-controls { display: flex; gap: 6px; align-items: center; }
-    .select-ui {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 9px;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .ticker-wrap {
-      overflow: hidden;
-      background: var(--card-2);
-      border-bottom: 1px solid var(--border);
-      padding: 8px 0;
-    }
-    .ticker-track {
-      display: inline-flex;
-      gap: 14px;
-      white-space: nowrap;
-      will-change: transform;
-      animation: tickerMove 26s linear infinite;
-    }
-    html[dir="rtl"] .ticker-track {
-      animation: tickerMoveRtl 26s linear infinite;
-    }
-    .ticker-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .select-ui { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; }
+    .ticker-track { display: inline-flex; gap: 14px; white-space: nowrap; will-change: transform; animation: tickerMove 26s linear infinite; }
+    html[dir="rtl"] .ticker-track { animation: tickerMoveRtl 26s linear infinite; }
+    .ticker-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
     .ticker-ok { color: var(--ok); }
-    @keyframes tickerMove {
-      0% { transform: translateX(-50%); }
-      100% { transform: translateX(0%); }
-    }
-    @keyframes tickerMoveRtl {
-      0% { transform: translateX(50%); }
-      100% { transform: translateX(0%); }
-    }
+    @keyframes tickerMove { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
+    @keyframes tickerMoveRtl { 0% { transform: translateX(50%); } 100% { transform: translateX(0%); } }
     main { max-width: 580px; margin: 0 auto; padding: 14px 16px; }
     .tab { display: none; }
     .tab.active { display: block; }
-    .hero-banner {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, #1b253b, #101624);
-    }
-    .hero-banner img {
-      width: 100%;
-      height: 128px;
-      object-fit: cover;
-      display: block;
-      opacity: 0.42;
-    }
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      background: linear-gradient(180deg, rgba(11,15,23,0.12) 0%, rgba(11,15,23,0.92) 100%);
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
+    .hero-banner { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 14px; background: linear-gradient(135deg, #1b253b, #101624); }
+    .hero-banner img { width: 100%; height: 120px; object-fit: cover; display: block; opacity: 0.4; }
+    .hero-overlay { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(180deg, rgba(11,15,23,0.1) 0%, rgba(11,15,23,0.92) 100%); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge {
-      display: inline-block;
-      background: rgba(245, 185, 66, 0.16);
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
+    .badge { display: inline-block; background: rgba(245, 185, 66, 0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
     .title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
     .desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
     .balance { font-size: 32px; font-weight: 900; margin: 4px 0 10px; }
     .meta-line { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .chip {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .chip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
     .theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-    .swatch {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
     .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .custom-dep { display: flex; gap: 8px; margin-top: 10px; }
     .custom-dep input { margin-bottom: 0; flex: 1; }
-    .btn-gold {
-      width: 100%;
-      background: var(--brand-grad);
-      color: var(--gold-text);
-      border: none;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-dark {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .btn-gold { width: 100%; background: var(--brand-grad); color: var(--gold-text); border: none; border-radius: 12px; padding: 12px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-weight: 700; font-size: 13px; cursor: pointer; }
     .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
     .btn-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
     .btn-rej { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
     .btn-ban { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
-    input, select {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-    .pay-sheet {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .copy-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-top: 6px;
-      font-size: 12px;
-      word-break: break-all;
-    }
+    input, select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 14px; }
+    .pay-sheet { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 12px; word-break: break-all; }
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
-    .tx-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 13px;
-    }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
     .tx-sub { color: var(--muted); font-size: 11px; margin-top: 3px; word-break: break-all; }
     .tx-pending { color: var(--gold); font-weight: 700; white-space: nowrap; }
-    .tx-done, .tx-paid, .tx-ok { color: var(--ok); font-weight: 700; white-space: nowrap; }
+    .tx-done, .tx-paid { color: var(--ok); font-weight: 700; white-space: nowrap; }
     .tx-rejected { color: var(--danger); font-weight: 700; white-space: nowrap; }
-    .preview-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .alert-err {
-      margin-top: 10px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #fca5a5;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
-      display: none;
-    }
-    .toast {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: 82px;
-      max-width: 548px;
-      margin: 0 auto;
-      background: #182235;
-      border: 1px solid var(--gold);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      display: none;
-      z-index: 30;
-    }
-    nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      justify-content: space-around;
-      background: #0e131d;
-      border-top: 1px solid var(--border);
-      z-index: 25;
-    }
-    nav button {
-      flex: 1;
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 10px 4px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
+    .preview-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+    .alert-err { margin-top: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: none; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: 82px; max-width: 548px; margin: 0 auto; background: #182235; border: 1px solid var(--gold); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 30; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0e131d; border-top: 1px solid var(--border); z-index: 25; }
+    nav button { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 4px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     nav button.active { color: var(--gold); }
-    #navAdmin { display: none; }
-    #navAdmin.visible { display: flex; }
+    #navAdmin { display: flex; }
   </style>
 </head>
 <body data-theme="gold">
   <header>
-    <div class="brand">
-      💎 <span class="brand-mark">Бриллиант</span>
-      <span class="vip-pill" id="vipPill">VIP</span>
-    </div>
-    <div class="header-controls">
-      <select class="select-ui" id="langSelect" aria-label="Language">
-        <option value="ru">RU</option>
-        <option value="en">EN</option>
-        <option value="ar">AR</option>
-        <option value="fr">FR</option>
-        <option value="es">ES</option>
-        <option value="zh">ZH</option>
-      </select>
-    </div>
+    <div class="brand">💎 <span class="brand-mark">Бриллиант</span><span class="vip-pill" id="vipPill">VIP</span></div>
+    <select class="select-ui" id="langSelect" aria-label="Language">
+      <option value="ru">RU</option><option value="en">EN</option><option value="ar">AR</option>
+      <option value="fr">FR</option><option value="es">ES</option><option value="zh">ZH</option>
+    </select>
   </header>
 
-  <div class="ticker-wrap" aria-label="Recent withdrawals">
-    <div class="ticker-track" id="tickerTrack"></div>
-  </div>
+  <div class="ticker-wrap"><div class="ticker-track" id="tickerTrack"></div></div>
 
   <main>
     <section id="tab-home" class="tab active">
@@ -379,9 +105,7 @@
       </div>
 
       <div class="card">
-        <div class="row-between" style="margin-bottom:8px;">
-          <span class="desc" id="themeLbl" style="margin:0;font-weight:700;">Тема оформления</span>
-        </div>
+        <div class="desc" id="themeLbl" style="margin-bottom:8px;font-weight:700;">Тема оформления</div>
         <div class="theme-swatches" id="themeSwatches">
           <button class="swatch active" type="button" data-theme="gold"><span class="dot" style="background:#f5b942;"></span>Gold</button>
           <button class="swatch" type="button" data-theme="ocean"><span class="dot" style="background:#38bdf8;"></span>Ocean</button>
@@ -425,37 +149,21 @@
         <div class="badge">VIP • 7d • $1.99</div>
         <div class="title" id="vipTitle">VIP статус (7 дней)</div>
         <div class="desc" id="vipDesc">Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.</div>
-
         <div class="grid-2" style="margin-bottom:10px;">
           <button class="btn-dark" type="button" id="payModePlay">Google Play</button>
-          <button class="btn-dark" type="button" id="payModeCrypto">Crypto (BEP20 / ID)</button>
+          <button class="btn-dark" type="button" id="payModeCrypto">Crypto (ID / Tx)</button>
         </div>
-
         <div class="pay-sheet" id="vipPlayBox">
-          <div class="row-between" style="margin-bottom:6px;">
-            <strong>Google Play Billing</strong>
-            <span class="badge" style="margin:0;">$1.99 / 7d</span>
-          </div>
-          <div class="desc" id="playHint">Оплатите подписку в Google Play и вставьте Purchase Token для активации.</div>
+          <div class="row-between" style="margin-bottom:6px;"><strong>Google Play Billing</strong><span class="badge" style="margin:0;">$1.99 / 7d</span></div>
           <input id="vipTokenInput" type="text" placeholder="Google Play Purchase Token" style="margin-bottom:8px;" />
-          <button class="btn-gold" id="btnVipPlay" type="button">Активировать через Google Play ($1.99)</button>
+          <button class="btn-gold" id="btnVipPlay" type="button">Активировать VIP ($1.99)</button>
         </div>
-
         <div class="pay-sheet" id="vipCryptoBox" style="display:none;">
-          <div class="row-between">
-            <strong>Crypto Payment</strong>
-            <span class="badge" style="margin:0;">$1.99</span>
-          </div>
-          <div class="copy-row">
-            <span>USDT (BEP20): <code id="cryptoBepAddr">0x000000000000000000000000000000000000dEaD</code></span>
-            <button class="btn-dark btn-sm" type="button" data-copy="cryptoBepAddr">Copy</button>
-          </div>
-          <div class="copy-row" style="margin-bottom:10px;">
-            <span>Binance ID: <code id="cryptoBinanceId">123456789</code></span>
-            <button class="btn-dark btn-sm" type="button" data-copy="cryptoBinanceId">Copy</button>
-          </div>
-          <input id="vipTxRefInput" type="text" placeholder="TxHash / Binance Pay Order ID" style="margin-bottom:8px;" />
-          <button class="btn-gold" id="btnVipCrypto" type="button">Отправить подтверждение Crypto</button>
+          <div class="row-between"><strong>Crypto Payment</strong><span class="badge" style="margin:0;">$1.99</span></div>
+          <div class="copy-row"><span>USDT (BEP20): <code id="cryptoBepAddr">-</code></span><button class="btn-dark btn-sm" type="button" data-copy="cryptoBepAddr">Copy</button></div>
+          <div class="copy-row" style="margin-bottom:10px;"><span>Binance ID: <code id="cryptoBinanceId">-</code></span><button class="btn-dark btn-sm" type="button" data-copy="cryptoBinanceId">Copy</button></div>
+          <input id="vipTxRefInput" type="text" placeholder="Transaction ID (TxHash) / Binance Order ID" style="margin-bottom:8px;" />
+          <button class="btn-gold" id="btnVipCrypto" type="button">تأكيد الدفع (إرسال ID)</button>
         </div>
       </div>
 
@@ -475,41 +183,17 @@
     </section>
 
     <section id="tab-invest" class="tab">
-      <div class="card">
-        <div class="badge">Лимит 100</div>
-        <h2 class="title">300 ★ → 320 ★</h2>
-        <p class="desc">Старт с бонусом XP и привилегиями.</p>
-        <div class="desc" id="slots300">Мест: 100 / 100</div>
-        <button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button>
-      </div>
-      <div class="card">
-        <div class="badge">Лимит 50</div>
-        <h2 class="title">500 ★ → 540 ★</h2>
-        <p class="desc">Приоритет и расширенный бонус XP.</p>
-        <div class="desc" id="slots500">Мест: 50 / 50</div>
-        <button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button>
-      </div>
-      <div class="card">
-        <div class="badge">Лимит 20</div>
-        <h2 class="title">700 ★ → 760 ★</h2>
-        <p class="desc">Максимальный пакет и XP буст.</p>
-        <div class="desc" id="slots700">Мест: 20 / 20</div>
-        <button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button>
-      </div>
+      <div class="card"><div class="badge">Лимит 100</div><h2 class="title">300 ★ → 320 ★</h2><div class="desc" id="slots300">Мест: 100 / 100</div><button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button></div>
+      <div class="card"><div class="badge">Лимит 50</div><h2 class="title">500 ★ → 540 ★</h2><div class="desc" id="slots500">Мест: 50 / 50</div><button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button></div>
+      <div class="card"><div class="badge">Лимит 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700">Мест: 20 / 20</div><button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button></div>
     </section>
 
     <section id="tab-withdraw" class="tab">
       <div class="card">
         <h2 class="title" id="wdTitle">Вывод (от 500 ★)</h2>
-        <select id="wdMethod">
-          <option value="Binance">Binance</option>
-          <option value="USDT (BEP20)">USDT (BEP20)</option>
-        </select>
+        <select id="wdMethod"><option value="Binance">Binance</option><option value="USDT (BEP20)">USDT (BEP20)</option></select>
         <input id="wdStars" type="number" min="500" step="1" value="500" placeholder="Звёзды (от 500)" />
-        <div class="preview-box">
-          <span id="wdPreviewLbl">К получению:</span>
-          <strong id="wdPreviewVal">$6.00</strong>
-        </div>
+        <div class="preview-box"><span id="wdPreviewLbl">К получению:</span><strong id="wdPreviewVal">$6.00</strong></div>
         <input id="wdWallet" type="text" placeholder="Кошелёк / Pay ID" />
         <button class="btn-gold" id="wdBtn" type="button">Запросить вывод</button>
         <div class="alert-err" id="wdError"></div>
@@ -519,10 +203,7 @@
     <section id="tab-admin" class="tab">
       <div class="card">
         <div class="row-between">
-          <div>
-            <div class="badge" style="margin-bottom:4px;">ADMIN ONLY</div>
-            <h2 class="title" style="margin:0;">Панель выплат</h2>
-          </div>
+          <div><div class="badge" style="margin-bottom:4px;">ADMIN ONLY</div><h2 class="title" style="margin:0;">Панель управления</h2></div>
           <button class="btn-dark btn-sm" type="button" id="btnRefreshAdmin">Обновить</button>
         </div>
         <div class="meta-line" style="margin-top:10px;">
@@ -531,15 +212,13 @@
         </div>
         <div class="grid-2">
           <button class="btn-dark" type="button" data-adm-filter="vip_pending">👑 VIP Pending</button>
-          <button class="btn-dark" type="button" data-adm-filter="normal_pending">👤 Normal Pending</button>
+          <button class="btn-dark" type="button" data-adm-filter="regular_pending">👤 Normal Pending</button>
           <button class="btn-dark" type="button" data-adm-filter="vip_paid">👑 VIP Paid</button>
-          <button class="btn-dark" type="button" data-adm-filter="normal_paid">👤 Normal Paid</button>
+          <button class="btn-dark" type="button" data-adm-filter="regular_paid">👤 Normal Paid</button>
         </div>
+        <button class="btn-dark" style="width:100%;margin-top:10px;" type="button" data-adm-filter="vip_crypto_pending">💎 VIP Crypto (Tx / Order ID)</button>
       </div>
-      <div class="card">
-        <div class="title" id="admListTitle">👑 VIP Pending</div>
-        <div class="tx-list" id="adminList"></div>
-      </div>
+      <div class="card"><div class="title" id="admListTitle">👑 VIP Pending</div><div class="tx-list" id="adminList"></div></div>
     </section>
   </main>
 
@@ -556,104 +235,21 @@
   <script>
     const API_BASE = "https://for-profit-production.up.railway.app";
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      try { tg.ready(); tg.expand(); } catch (_) {}
-    }
+    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
     const TICKER_ITEMS = [
-      "@user_4821 • сحب 6$ ناجحة",
-      "@vip_9034 • сحب 7$ ناجحة",
-      "@mira_712 • withdraw $6.00 paid",
-      "@vip_3318 • withdraw $6.40 paid",
-      "@nova_609 • вывод $6.00 выполнен",
-      "@vip_8842 • вывод $6.40 выполнен"
+      "@user_4821 • سحب 6$ ناجحة", "@vip_9034 • سحب 7$ ناجحة",
+      "@mira_712 • withdraw $6.00 paid", "@vip_3318 • withdraw $6.40 paid",
+      "@nova_609 • вывод $6.00 выполнен", "@vip_8842 • вывод $6.40 выполнен"
     ];
 
     const I18N = {
-      ru: {
-        hero: "Звёзды, задания и быстрые выплаты", theme: "Тема оформления",
-        bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить",
-        dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание",
-        vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.",
-        txTitle: "История операций", txEmpty: "Операций пока нет.",
-        tasksTitle: "Задания", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово",
-        slots: "Мест", investBtn: "Инвестировать", soldOut: "Лимит исчерпан",
-        wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод",
-        wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и укажите кошелёк.",
-        errBal: "Недостаточно звёзд на балансе.", errTg: "Откройте в Telegram.",
-        navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод",
-        st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано"
-      },
-      ar: {
-        hero: "نجوم، مهام، وسحوبات سريعة", theme: "ألوان التطبيق",
-        bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع",
-        dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار",
-        vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية ومزايا.",
-        txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.",
-        tasksTitle: "المهام", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل",
-        slots: "المقاعد", investBtn: "استثمار", soldOut: "مكتمل",
-        wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب",
-        wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ وإدخال المحفظة.",
-        errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.",
-        navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب",
-        st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ"
-      },
-      en: {
-        hero: "Stars, tasks, and fast payouts", theme: "App Theme",
-        bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit",
-        dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait",
-        vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority & perks.",
-        txTitle: "Transactions", txEmpty: "No transactions yet.",
-        tasksTitle: "Tasks", tasksDesc: "Open a task, then verify completion.", open: "Open", verify: "Verify", done: "Done",
-        slots: "Slots", investBtn: "Invest", soldOut: "Sold out",
-        wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw",
-        wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.",
-        errBal: "Insufficient balance.", errTg: "Open inside Telegram.",
-        navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw",
-        st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied"
-      },
-      fr: {
-        hero: "Étoiles, tâches et paiements rapides", theme: "Thème de l'app",
-        bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer",
-        dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP et gardez la série.", dropBtn: "Réclamer", dropWait: "Patientez",
-        vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $, priorité et avantages.",
-        txTitle: "Transactions", txEmpty: "Aucune transaction.",
-        tasksTitle: "Tâches", tasksDesc: "Ouvrez la tâche puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait",
-        slots: "Places", investBtn: "Investir", soldOut: "Complet",
-        wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander le retrait",
-        wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille requis.",
-        errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.",
-        navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait",
-        st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié"
-      },
-      es: {
-        hero: "Estrellas, tareas y pagos rápidos", theme: "Tema de la app",
-        bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar",
-        dropTitle: "Bono diario", dropDesc: "Reclama XP y mantén la racha.", dropBtn: "Reclamar", dropWait: "Espera",
-        vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40, prioridad y ventajas.",
-        txTitle: "Transacciones", txEmpty: "Sin transacciones aún.",
-        tasksTitle: "Tareas", tasksDesc: "Abre la tarea y luego verifica.", open: "Abrir", verify: "Verificar", done: "Listo",
-        slots: "Cupos", investBtn: "Invertir", soldOut: "Agotado",
-        wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar retiro",
-        wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera requerida.",
-        errBal: "Saldo insuficiente.", errTg: "Abre dentro de Telegram.",
-        navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro",
-        st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado"
-      },
-      zh: {
-        hero: "星星、任务与快速提现", theme: "应用主题",
-        bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值",
-        dropTitle: "每日奖励", dropDesc: "领取 XP 并保持连续签到。", dropBtn: "领取", dropWait: "冷却中",
-        vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40，优先队列与权益。",
-        txTitle: "交易记录", txEmpty: "暂无交易。",
-        tasksTitle: "任务中心", tasksDesc: "打开任务后点击验证。", open: "打开", verify: "验证", done: "已完成",
-        slots: "名额", investBtn: "投资", soldOut: "已满",
-        wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现",
-        wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。",
-        errBal: "余额不足。", errTg: "请在 Telegram 内打开。",
-        navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现",
-        st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制"
-      }
+      ru: { hero: "Звёзды, задания и быстрые выплаты", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksTitle: "Задания", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
+      ar: { hero: "نجوم، مهام، وسحوبات سريعة", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksTitle: "المهام", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
+      en: { hero: "Stars, tasks, and fast payouts", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksTitle: "Tasks", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
+      fr: { hero: "Étoiles, tâches et paiements rapides", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksTitle: "Tâches", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
+      es: { hero: "Estrellas, tareas y pagos rápidos", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksTitle: "Tareas", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
+      zh: { hero: "星星、任务与快速提现", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksTitle: "任务中心", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
     };
 
     const TASKS = [
@@ -668,85 +264,38 @@
     if (!I18N[lang]) lang = "ru";
     let theme = localStorage.getItem("brilliant_theme") || "gold";
     let adminFilter = "vip_pending";
-    let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], banned_count: 0 };
+    let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
 
-    let state = {
-      is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0,
-      daily_drop_ready: true, withdraw_rate_per_500: 6.0,
-      promo_left: 100, invest_500_left: 50, invest_700_left: 20,
-      completed_tasks: [], transactions: [],
-      crypto_bep20: "0x000000000000000000000000000000000000dEaD",
-      binance_id: "123456789"
-    };
+    let state = { is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0, daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100, invest_500_left: 50, invest_700_left: 20, completed_tasks: [], transactions: [], crypto_bep20: "-", binance_id: "-" };
 
-    function getUserId() {
-      return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0);
-    }
-
-    function apiHeaders() {
-      const h = { "Content-Type": "application/json" };
-      if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData;
-      return h;
-    }
-
-    function t(k) {
-      return (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000);
-    }
-
-    function setTheme(nextTheme) {
-      theme = nextTheme || "gold";
-      document.body.setAttribute("data-theme", theme);
-      try { localStorage.setItem("brilliant_theme", theme); } catch (_) {}
-      document.querySelectorAll("#themeSwatches .swatch").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.theme === theme);
-      });
-    }
-
-    function setLang(nextLang) {
-      lang = I18N[nextLang] ? nextLang : "ru";
-      try { localStorage.setItem("brilliant_lang", lang); } catch (_) {}
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-      renderUI();
-    }
-
-    function renderTicker() {
-      const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS];
-      document.getElementById("tickerTrack").innerHTML = doubled
-        .map(txt => `<div class="ticker-pill"><span class="ticker-ok">●</span> ${txt}</div>`)
-        .join("");
-    }
+    function getUserId() { return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0); }
+    function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
+    function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k; }
+    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000); }
+    function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); }
+    function setLang(nextLang) { lang = I18N[nextLang] ? nextLang : "ru"; try { localStorage.setItem("brilliant_lang", lang); } catch (_) {} document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; renderUI(); }
+    function renderTicker() { const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS]; document.getElementById("tickerTrack").innerHTML = doubled.map(txt => `<div class="ticker-pill"><span class="ticker-ok">●</span> ${txt}</div>`).join(""); }
 
     function switchTab(name) {
-      if (name === "admin" && !state.is_admin) return;
       document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
       const el = document.getElementById("tab-" + name);
       if (el) el.classList.add("active");
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      if (name === "admin") loadAdminQueues();
+      if (name === "admin") {
+        if (state.is_admin) {
+          loadAdminQueues();
+        } else {
+          document.getElementById("adminList").innerHTML = `<div class="desc">لا توجد سحوبات حالياً أو لم يتم تأكيد صلاحية الأدمن بعد (افتح من داخل تيليغرام وتأكد من ADMIN_IDS).</div>`;
+        }
+      }
     }
 
-    function updateWdPreview() {
-      const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0)));
-      const rate = Number(state.withdraw_rate_per_500 || 6.0);
-      document.getElementById("wdPreviewVal").textContent = "$" + ((stars / 500) * rate).toFixed(2);
-    }
+    function updateWdPreview() { const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0))); const rate = Number(state.withdraw_rate_per_500 || 6.0); document.getElementById("wdPreviewVal").textContent = "$" + ((stars / 500) * rate).toFixed(2); }
 
     function renderTx() {
       const box = document.getElementById("txList");
       const list = state.transactions || [];
-      if (!list.length) {
-        box.innerHTML = `<div class="desc">${t("txEmpty")}</div>`;
-        return;
-      }
+      if (!list.length) { box.innerHTML = `<div class="desc">${t("txEmpty")}</div>`; return; }
       box.innerHTML = list.map(item => {
         const st = item.status || "pending";
         const cls = (st === "paid" || st === "done") ? "tx-done" : (st === "rejected" ? "tx-rejected" : "tx-pending");
@@ -755,47 +304,29 @@
     }
 
     function renderTasks() {
-      const box = document.getElementById("tasksList");
-      box.innerHTML = TASKS.map(task => {
+      document.getElementById("tasksList").innerHTML = TASKS.map(task => {
         const done = (state.completed_tasks || []).includes(task.id);
         return `<div class="tx-item"><div><div><strong>${task.label}</strong></div><div class="tx-sub">+${task.reward} ★</div></div><div style="display:flex;gap:6px;"><button class="btn-dark btn-sm" type="button" data-task-open="${task.id}" data-url="${task.url}">${t("open")}</button><button class="select-ui btn-sm" type="button" data-task-verify="${task.id}" ${done ? "disabled style='opacity:.5;'" : ""}>${done ? t("done") : t("verify")}</button></div></div>`;
       }).join("");
     }
 
     function renderAdminList() {
-      const labels = {
-        vip_pending: "👑 VIP Pending",
-        normal_pending: "👤 Normal Pending",
-        vip_paid: "👑 VIP Paid",
-        normal_paid: "👤 Normal Paid"
-      };
+      const labels = { vip_pending: "👑 VIP Pending", regular_pending: "👤 Normal Pending", vip_paid: "👑 VIP Paid", regular_paid: "👤 Normal Paid", vip_crypto_pending: "💎 VIP Crypto Pending" };
       document.getElementById("admListTitle").textContent = labels[adminFilter] || adminFilter;
       const items = adminData[adminFilter] || [];
       const box = document.getElementById("adminList");
-      if (!items.length) {
-        box.innerHTML = `<div class="desc">Empty</div>`;
+      if (!items.length) { box.innerHTML = `<div class="desc">Empty</div>`; return; }
+      if (adminFilter === "vip_crypto_pending") {
+        box.innerHTML = items.map(s => `<div class="tx-item"><div><div><strong>u:<code>${s.user_id}</code></strong></div><div class="tx-sub">Tx/Order ID: <code>${s.ref}</code></div></div><div style="display:flex;gap:4px;"><button class="btn-ok btn-sm" type="button" data-adm-act="vip_approve" data-wd="${s.id}">Approve</button><button class="btn-rej btn-sm" type="button" data-adm-act="vip_reject" data-wd="${s.id}">Reject</button></div></div>`).join("");
         return;
       }
       const isPending = adminFilter.endsWith("_pending");
-      box.innerHTML = items.map(w => `
-        <div class="tx-item">
-          <div>
-            <div><strong>${w.stars} ★ ($${Number(w.usd).toFixed(2)})</strong> • u:<code>${w.user_id}</code></div>
-            <div class="tx-sub"><code>${w.wallet}</code> • ${w.created_at || ""}</div>
-          </div>
-          ${isPending ? `<div style="display:flex;gap:4px;">
-            <button class="btn-ok btn-sm" type="button" data-adm-act="pay" data-wd="${w.id}">Pay</button>
-            <button class="btn-rej btn-sm" type="button" data-adm-act="reject" data-wd="${w.id}">Reject</button>
-            <button class="btn-ban btn-sm" type="button" data-adm-act="ban" data-wd="${w.id}">Ban</button>
-          </div>` : `<span class="tx-done">Paid</span>`}
-        </div>
-      `).join("");
+      box.innerHTML = items.map(w => `<div class="tx-item"><div><div><strong>${w.stars} ★ ($${Number(w.usd).toFixed(2)})</strong> • u:<code>${w.user_id}</code></div><div class="tx-sub"><code>${w.wallet}</code> • ${w.created_at || ""}</div></div>${isPending ? `<div style="display:flex;gap:4px;"><button class="btn-ok btn-sm" type="button" data-adm-act="pay" data-wd="${w.id}">Pay</button><button class="btn-rej btn-sm" type="button" data-adm-act="reject" data-wd="${w.id}">Reject</button><button class="btn-ban btn-sm" type="button" data-adm-act="ban" data-wd="${w.id}">Ban</button></div>` : `<span class="tx-done">Paid</span>`}</div>`).join("");
     }
 
     function renderUI() {
       document.getElementById("langSelect").value = lang;
       document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
-      document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
       document.getElementById("heroTitle").textContent = t("hero");
       document.getElementById("themeLbl").textContent = t("theme");
       document.getElementById("homeBalanceLbl").textContent = t("bal");
@@ -831,18 +362,14 @@
       document.getElementById("navTasks").textContent = t("navTasks");
       document.getElementById("navInvest").textContent = t("navInvest");
       document.getElementById("navWithdraw").textContent = t("navWithdraw");
-      updateWdPreview();
-      renderTx();
-      renderTasks();
+      updateWdPreview(); renderTx(); renderTasks();
     }
 
     async function syncState() {
       const uid = getUserId();
       try {
-        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`, {
-          headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {}
-        });
-        if (!res.ok) return;
+        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`, { headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {} });
+        if (!res.ok) { if (res.status === 401) showToast("Auth error: open inside Telegram"); return; }
         const data = await res.json();
         state = Object.assign({}, state, data);
         renderUI();
@@ -865,62 +392,42 @@
     }
 
     async function adminAction(wdId, action) {
-      const res = await fetch(`${API_BASE}/api/admin/action`, {
-        method: "POST",
-        headers: apiHeaders(),
-        body: JSON.stringify({ wd_id: wdId, action })
-      });
+      const res = await fetch(`${API_BASE}/api/admin/action`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ wd_id: wdId, action }) });
       if (!res.ok) return showToast("Action failed");
       showToast(action.toUpperCase());
       await loadAdminQueues();
     }
 
     async function deposit(stars) {
-      const amount = Math.floor(Number(stars || 0));
-      if (amount < 100) return showToast(t("customPh"));
-      const uid = getUserId();
-      if (!uid) return showToast(t("errTg"));
-      const res = await fetch(`${API_BASE}/api/invoice`, {
-        method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: amount })
-      });
-      const data = await res.json();
-      if (!data.invoice_link || !tg || !tg.openInvoice) return showToast("Invoice error");
+      const amount = Math.floor(Number(stars || 0)); if (amount < 100) return showToast(t("customPh"));
+      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
+      const res = await fetch(`${API_BASE}/api/invoice`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: amount }) });
+      const data = await res.json(); if (!data.invoice_link || !tg || !tg.openInvoice) return showToast("Invoice error");
       tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") { await syncState(); showToast(t("st_done")); } });
     }
 
     async function activateVip(channel, token) {
-      const uid = getUserId();
-      if (!uid) return showToast(t("errTg"));
-      if (!token) return showToast("Token / Ref required");
-      const res = await fetch(`${API_BASE}/api/vip/activate`, {
-        method: "POST", headers: apiHeaders(),
-        body: JSON.stringify({ user_id: uid, purchase_token: token, channel })
-      });
+      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
+      if (!token || token.length < 5) return showToast("أدخل Transaction ID أو Order ID صحيح");
+      const res = await fetch(`${API_BASE}/api/vip/activate`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, purchase_token: token, channel }) });
       const data = await res.json();
-      if (!res.ok) return showToast(data.error || "VIP error");
+      if (!res.ok) return showToast(data.error === "duplicate_ref" ? "هذا ID مستعمل من قبل" : (data.error || "VIP error"));
       state = Object.assign({}, state, data);
       renderUI();
-      showToast(channel === "crypto" ? "Submitted" : "VIP 7d");
+      showToast(channel === "crypto" ? "تم الإرسال للمراجعة" : "VIP 7d");
     }
 
     async function submitWithdraw() {
-      const errEl = document.getElementById("wdError");
-      errEl.style.display = "none";
+      const errEl = document.getElementById("wdError"); errEl.style.display = "none";
       const stars = Math.floor(Number(document.getElementById("wdStars").value || 0));
       const method = document.getElementById("wdMethod").value;
       const wallet = document.getElementById("wdWallet").value.trim();
       if (stars < 500 || !wallet) { errEl.textContent = t("errMin"); errEl.style.display = "block"; return; }
       if (Number(state.stars) < stars) { errEl.textContent = t("errBal"); errEl.style.display = "block"; return; }
-      const uid = getUserId();
-      if (!uid) { errEl.textContent = t("errTg"); errEl.style.display = "block"; return; }
-      const res = await fetch(`${API_BASE}/api/withdraw`, {
-        method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars, method, wallet, lang })
-      });
-      const data = await res.json();
-      if (!res.ok) { errEl.textContent = data.error || "Error"; errEl.style.display = "block"; return; }
-      await syncState();
-      showToast(t("st_pending"));
-      switchTab("home");
+      const uid = getUserId(); if (!uid) { errEl.textContent = t("errTg"); errEl.style.display = "block"; return; }
+      const res = await fetch(`${API_BASE}/api/withdraw`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars, method, wallet, lang }) });
+      const data = await res.json(); if (!res.ok) { errEl.textContent = data.error || "Error"; errEl.style.display = "block"; return; }
+      await syncState(); showToast(t("st_pending")); switchTab("home");
     }
 
     document.getElementById("langSelect").addEventListener("change", e => setLang(e.target.value));
@@ -934,25 +441,15 @@
       const data = await res.json(); if (!res.ok) return showToast(t("dropWait"));
       state = Object.assign({}, state, data); renderUI(); showToast("+" + data.xp_reward + " XP");
     });
-    document.getElementById("payModePlay").addEventListener("click", () => {
-      document.getElementById("vipPlayBox").style.display = "block";
-      document.getElementById("vipCryptoBox").style.display = "none";
-    });
-    document.getElementById("payModeCrypto").addEventListener("click", () => {
-      document.getElementById("vipPlayBox").style.display = "none";
-      document.getElementById("vipCryptoBox").style.display = "block";
-    });
-    document.querySelectorAll("button[data-copy]").forEach(btn => btn.addEventListener("click", () => {
-      const txt = document.getElementById(btn.dataset.copy).textContent;
-      navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast(t("copied"));
-    }));
+    document.getElementById("payModePlay").addEventListener("click", () => { document.getElementById("vipPlayBox").style.display = "block"; document.getElementById("vipCryptoBox").style.display = "none"; });
+    document.getElementById("payModeCrypto").addEventListener("click", () => { document.getElementById("vipPlayBox").style.display = "none"; document.getElementById("vipCryptoBox").style.display = "block"; });
+    document.querySelectorAll("button[data-copy]").forEach(btn => btn.addEventListener("click", () => { navigator.clipboard?.writeText(document.getElementById(btn.dataset.copy).textContent).catch(() => {}); showToast(t("copied")); }));
     document.getElementById("btnVipPlay").addEventListener("click", () => activateVip("google_play", document.getElementById("vipTokenInput").value.trim()));
     document.getElementById("btnVipCrypto").addEventListener("click", () => activateVip("crypto", document.getElementById("vipTxRefInput").value.trim()));
     document.querySelectorAll("button[data-plan]").forEach(btn => btn.addEventListener("click", async () => {
       const uid = getUserId(); if (!uid) return showToast(t("errTg"));
       const res = await fetch(`${API_BASE}/api/invest`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, plan: btn.dataset.plan }) });
-      const data = await res.json(); if (!res.ok) return showToast(data.error === "sold_out" ? t("soldOut") : t("errBal"));
+      const data = await res.json(); if (!res.ok) return showToast(data.error || t("errBal"));
       state = Object.assign({}, state, data); renderUI(); showToast("+" + data.reward + " ★");
     }));
     document.getElementById("wdStars").addEventListener("input", updateWdPreview);
@@ -960,12 +457,8 @@
     document.getElementById("tasksList").addEventListener("click", async (e) => {
       const openBtn = e.target.closest("button[data-task-open]");
       if (openBtn) {
-        const uid = getUserId();
-        if (uid) fetch(`${API_BASE}/api/task/start`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, task_id: openBtn.dataset.taskOpen }) }).catch(() => {});
-        const url = openBtn.dataset.url;
-        if (url.includes("t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url);
-        else if (tg?.openLink) tg.openLink(url);
-        else window.open(url, "_blank");
+        const uid = getUserId(); if (uid) fetch(`${API_BASE}/api/task/start`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, task_id: openBtn.dataset.taskOpen }) }).catch(() => {});
+        const url = openBtn.dataset.url; if (url.includes("t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url); else if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank");
         return;
       }
       const verBtn = e.target.closest("button[data-task-verify]");
@@ -978,15 +471,9 @@
     });
     document.querySelectorAll("button[data-adm-filter]").forEach(btn => btn.addEventListener("click", () => { adminFilter = btn.dataset.admFilter; renderAdminList(); }));
     document.getElementById("btnRefreshAdmin").addEventListener("click", loadAdminQueues);
-    document.getElementById("adminList").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-adm-act]");
-      if (btn) adminAction(btn.dataset.wd, btn.dataset.admAct);
-    });
+    document.getElementById("adminList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-adm-act]"); if (btn) adminAction(btn.dataset.wd, btn.dataset.admAct); });
 
-    setTheme(theme);
-    setLang(lang);
-    renderTicker();
-    syncState();
+    setTheme(theme); setLang(lang); renderTicker(); syncState();
   </script>
 </body>
 </html>
