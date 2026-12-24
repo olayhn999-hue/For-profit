@@ -6,98 +6,407 @@
   <title>Бриллиант</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    :root {
+      --bg: #0b111a;
+      --card: #131d2b;
+      --card-2: #192638;
+      --accent: #2aabee;
+      --gold: #f5b942;
+      --text: #f3f6fa;
+      --muted: #8fa1b5;
+      --ok: #27c488;
+      --border: rgba(255, 255, 255, 0.08);
     }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background-color: var(--tg-theme-bg-color, #0e1621);
-      color: var(--tg-theme-text-color, #ffffff);
+      background: radial-gradient(circle at top, #16263d 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
+      padding: 14px 14px 90px;
     }
-
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
     }
-
-    .brand {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 800; }
+    .brand span { color: var(--gold); }
     .lang-btn {
-      background: var(--tg-theme-button-color, #2aabee);
-      color: var(--tg-theme-button-text-color, #ffffff);
-      border: none;
-      border-radius: 10px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      background: linear-gradient(135deg, #2aabee, #1d88c5);
+      color: #fff; border: none; border-radius: 10px; padding: 7px 13px;
+      font-weight: 700; font-size: 12px; cursor: pointer;
     }
-
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--tg-theme-hint-color, #8e98a3);
-      font-size: 15px;
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
     }
+    .balance-big { font-size: 32px; font-weight: 800; color: var(--gold); margin: 6px 0; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      font-weight: 700; font-size: 14px; cursor: pointer; transition: transform .12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), #e09b1e); color: #111; }
+    .btn-blue { background: linear-gradient(135deg, var(--accent), #1b7db6); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border); }
+    .task-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); margin-top: 10px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(245, 185, 66, 0.16); color: var(--gold); margin-bottom: 8px;
+    }
+    input, select {
+      width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: #0d1520; color: var(--text); font-size: 14px; margin-top: 8px;
+    }
+    .toast {
+      margin-top: 10px; padding: 11px 12px; border-radius: 12px; font-size: 13px;
+      background: rgba(39, 196, 136, 0.15); border: 1px solid rgba(39, 196, 136, 0.4); color: #9df0cf;
+      display: none;
+    }
+    nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(12, 19, 30, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 390px; }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="brand" id="appTitle">Бриллиант</div>
-    <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button>
+    <div class="brand">💎 <span id="brandTitle">Бриллиант</span></div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
   </header>
 
-  <main id="content">
-    <p id="emptyText">Приложение готово. Скоро здесь появится контент.</p>
-  </main>
+  <!-- 1. الرئيسية -->
+  <section class="panel active" id="tab-home">
+    <div class="card">
+      <div class="badge" id="rateBadge">500 ★ = $9.00</div>
+      <div class="muted" id="balLabel">Ваш баланс звёзд</div>
+      <div class="balance-big" id="balanceStars">0 ★</div>
+      <div class="muted" id="balanceUsd">≈ $0.00</div>
+      <div class="grid-2">
+        <button class="btn btn-primary" id="depositOpenBtn" onclick="openDepositModal()">⭐ Пополнить</button>
+        <button class="btn btn-ghost" id="quickWithdrawBtn" onclick="switchTab('withdraw')">💸 Вывод</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="muted" id="homeHint">Пополняйте звёзды от 100 ★ с ручной проверкой, выполняйте задания или инвестируйте.</div>
+      <div class="toast" id="homeToast"></div>
+    </div>
+  </section>
+
+  <!-- 2. المهام -->
+  <section class="panel" id="tab-tasks">
+    <div class="card">
+      <div class="badge">+5 ★</div>
+      <h3 id="tasksTitle">Задания за подписку</h3>
+      <p class="muted" id="tasksDesc">Подпишитесь на каналы Telegram и Facebook, чтобы получить +5 звёзд.</p>
+
+      <div class="task-row">
+        <div>
+          <div style="font-weight:700">Telegram Channel #1</div>
+          <div class="muted">+5 ★</div>
+        </div>
+        <button class="btn btn-blue" style="width:auto;padding:9px 14px" id="task-tg1" onclick="claimTask('tg1','https://t.me/')">+5 ★</button>
+      </div>
+
+      <div class="task-row">
+        <div>
+          <div style="font-weight:700">Facebook Page #1</div>
+          <div class="muted">+5 ★</div>
+        </div>
+        <button class="btn btn-blue" style="width:auto;padding:9px 14px" id="task-fb1" onclick="claimTask('fb1','https://facebook.com/')">+5 ★</button>
+      </div>
+      <div class="toast" id="taskToast"></div>
+    </div>
+  </section>
+
+  <!-- 3. الاستثمار -->
+  <section class="panel" id="tab-invest">
+    <div class="card">
+      <div class="badge" id="promoBadge">Первые 100 пользователей</div>
+      <h3 id="investTitle">Инвестиции в звёзды</h3>
+      <p class="muted" id="investDesc">Вложите 300 ★ и получите 450 ★ (для первых 100 пользователей). После лимита: 300 ★ → 350 ★.</p>
+      <div style="margin-top:12px;font-weight:700" id="slotsText">Осталось мест: 100 / 100</div>
+      <div style="margin-top:12px">
+        <button class="btn btn-primary" id="investBtn" onclick="runInvest()">Инвестировать 300 ★</button>
+      </div>
+      <div class="toast" id="investToast"></div>
+    </div>
+  </section>
+
+  <!-- 4. السحب والتحويل -->
+  <section class="panel" id="tab-withdraw">
+    <div class="card">
+      <div class="badge" id="minWithdrawBadge">Мин. вывод: 500 ★ ($9.00)</div>
+      <h3 id="withdrawTitle">Конвертация и вывод</h3>
+      <p class="muted" id="withdrawCalc">500 ★ = $9.00 • 100 ★ = $1.80 • Ваш баланс: 0 ★ ($0.00)</p>
+
+      <label class="muted" style="display:block;margin-top:12px" id="methodLabel">Способ вывода</label>
+      <select id="withdrawMethod">
+        <option value="Binance">Binance</option>
+        <option value="USDT (BEP20)">USDT (BEP20)</option>
+      </select>
+
+      <input type="text" id="walletAddress" placeholder="Binance ID / BEP20 Address" />
+      <input type="number" id="withdrawStars" min="500" step="50" placeholder="500" oninput="updateWithdrawPreview()" />
+      <div class="muted" style="margin-top:8px" id="withdrawUsdPreview">≈ $0.00</div>
+
+      <div style="margin-top:12px">
+        <button class="btn btn-primary" id="withdrawBtn" onclick="submitWithdraw()">Запросить вывод</button>
+      </div>
+      <div class="toast" id="withdrawToast"></div>
+    </div>
+  </section>
+
+  <!-- نافذة الإيداع اليدوي -->
+  <div class="modal" id="depositModal">
+    <div class="card modal-box">
+      <h3 id="depositTitle">Пополнение звёзд</h3>
+      <p class="muted" id="depositSub">Выберите пакет от 100 ★ или введите сумму. Заявка отправится на ручную проверку.</p>
+      <div class="grid-2" id="depositPacks"></div>
+      <input type="number" id="customDepositStars" min="100" step="50" placeholder="100" />
+      <div style="margin-top:10px">
+        <button class="btn btn-blue" id="customDepositBtn" onclick="submitCustomDeposit()">Отправить от 100 ★</button>
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn btn-ghost" id="closeModalBtn" onclick="closeDepositModal()">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">⭐ <span id="navHome">Главная</span></button>
+    <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">📢 <span id="navTasks">Задания</span></button>
+    <button class="nav-btn" data-tab="invest" onclick="switchTab('invest')">📈 <span id="navInvest">Инвест</span></button>
+    <button class="nav-btn" data-tab="withdraw" onclick="switchTab('withdraw')">💳 <span id="navWithdraw">Вывод</span></button>
+  </nav>
 
   <script>
     const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+    tg.ready(); tg.expand();
 
-    const texts = {
+    const STAR_PRICE_USD = 9 / 500; // 0.018
+    const MIN_DEPOSIT = 100;
+    const MIN_WITHDRAW = 500;
+    const packs = [100, 300, 500, 1000];
+
+    const state = JSON.parse(localStorage.getItem("brilliant_state") || "null") || {
+      lang: "ru",
+      stars: 0,
+      promoLeft: 100,
+      tasks: {}
+    };
+
+    const i18n = {
       ru: {
-        title: "Бриллиант",
-        empty: "Приложение готово. Скоро здесь появится контент.",
-        switchBtn: "EN"
+        brand: "Бриллиант", sw: "EN",
+        balLabel: "Ваш баланс звёзд", depositOpen: "⭐ Пополнить", quickWithdraw: "💸 Вывод",
+        homeHint: "Пополняйте звёзды от 100 ★ с ручной проверкой, выполняйте задания или инвестируйте.",
+        tasksTitle: "Задания за подписку", tasksDesc: "Подпишитесь на каналы Telegram и Facebook, чтобы получить +5 звёзд.",
+        promoBadge: "Первые 100 пользователей", investTitle: "Инвестиции в звёзды",
+        investDesc: "Вложите 300 ★ и получите 450 ★ (для первых 100 пользователей). После лимита: 300 ★ → 350 ★.",
+        slots: (n) => `Осталось мест: ${n} / 100`,
+        investBtn: (promo) => promo ? "Инвестировать 300 ★ → 450 ★" : "Инвестировать 300 ★ → 350 ★",
+        minWithdraw: "Мин. вывод: 500 ★ ($9.00)", withdrawTitle: "Конвертация и вывод",
+        methodLabel: "Способ вывода", walletPh: "Binance ID / BEP20 адрес",
+        withdrawBtn: "Запросить вывод", depositTitle: "Пополнение звёзд",
+        depositSub: "Выберите пакет от 100 ★ или введите сумму. Заявка отправится на ручную проверку.",
+        payPack: (n) => `Оплатить ${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
+        customDepositBtn: "Отправить от 100 ★",
+        minDepositErr: "Минимальное пополнение — 100 ★.",
+        close: "Закрыть",
+        nav: ["Главная", "Задания", "Инвест", "Вывод"],
+        pendingDeposit: (n) => `Заявка на пополнение ${n} ★ отправлена и находится на проверке.`,
+        taskDone: "Подписка засчитана: +5 ★",
+        noStars: "Недостаточно звёзд.",
+        investOk: (ret) => `Инвестиция принята! Начислено ${ret} ★.`,
+        minErr: "Минимум для вывода — 500 ★.",
+        walletErr: "Введите адрес кошелька или Binance ID.",
+        pendingWithdraw: (n, m) => `Заявка на вывод ${n} ★ (${m}) отправлена и находится на проверке.`
       },
       en: {
-        title: "Brilliant",
-        empty: "The app is ready. Content will be added soon.",
-        switchBtn: "RU"
+        brand: "Brilliant", sw: "RU",
+        balLabel: "Your stars balance", depositOpen: "⭐ Deposit", quickWithdraw: "💸 Withdraw",
+        homeHint: "Deposit stars starting from 100 ★ with manual review, complete tasks, or invest.",
+        tasksTitle: "Subscription Tasks", tasksDesc: "Join Telegram and Facebook channels to earn +5 stars.",
+        promoBadge: "First 100 users", investTitle: "Stars Investment",
+        investDesc: "Invest 300 ★ and get 450 ★ (first 100 users). After limit: 300 ★ → 350 ★.",
+        slots: (n) => `Slots left: ${n} / 100`,
+        investBtn: (promo) => promo ? "Invest 300 ★ → 450 ★" : "Invest 300 ★ → 350 ★",
+        minWithdraw: "Min. withdraw: 500 ★ ($9.00)", withdrawTitle: "Convert & Withdraw",
+        methodLabel: "Withdrawal method", walletPh: "Binance ID / BEP20 address",
+        withdrawBtn: "Request withdrawal", depositTitle: "Deposit Stars",
+        depositSub: "Choose a pack from 100 ★ or enter an amount. Request will be sent for manual review.",
+        payPack: (n) => `Pay ${n} ★ ($${(n * STAR_PRICE_USD).toFixed(2)})`,
+        customDepositBtn: "Submit from 100 ★",
+        minDepositErr: "Minimum deposit is 100 ★.",
+        close: "Close",
+        nav: ["Home", "Tasks", "Invest", "Withdraw"],
+        pendingDeposit: (n) => `Deposit request for ${n} ★ has been submitted and is under review.`,
+        taskDone: "Task completed: +5 ★",
+        noStars: "Not enough stars.",
+        investOk: (ret) => `Investment active! Credited ${ret} ★.`,
+        minErr: "Minimum withdrawal is 500 ★.",
+        walletErr: "Enter your wallet address or Binance ID.",
+        pendingWithdraw: (n, m) => `Withdrawal request for ${n} ★ (${m}) has been submitted and is under review.`
       }
     };
 
-    let currentLang = "ru";
+    function save() { localStorage.setItem("brilliant_state", JSON.stringify(state)); }
+    function t() { return i18n[state.lang]; }
 
-    function toggleLanguage() {
-      currentLang = currentLang === "ru" ? "en" : "ru";
-      document.documentElement.lang = currentLang;
-      document.title = texts[currentLang].title;
-      document.getElementById("appTitle").textContent = texts[currentLang].title;
-      document.getElementById("emptyText").textContent = texts[currentLang].empty;
-      document.getElementById("langToggle").textContent = texts[currentLang].switchBtn;
+    function showToast(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = "block";
     }
-  </script>
 
+    function sendToBot(payload) {
+      try { tg.sendData(JSON.stringify(payload)); } catch (_) {}
+    }
+
+    function render() {
+      const d = t();
+      document.documentElement.lang = state.lang;
+      document.title = d.brand;
+      document.getElementById("brandTitle").textContent = d.brand;
+      document.getElementById("langBtn").textContent = d.sw;
+      document.getElementById("balLabel").textContent = d.balLabel;
+      document.getElementById("depositOpenBtn").textContent = d.depositOpen;
+      document.getElementById("quickWithdrawBtn").textContent = d.quickWithdraw;
+      document.getElementById("homeHint").textContent = d.homeHint;
+      document.getElementById("tasksTitle").textContent = d.tasksTitle;
+      document.getElementById("tasksDesc").textContent = d.tasksDesc;
+      document.getElementById("promoBadge").textContent = d.promoBadge;
+      document.getElementById("investTitle").textContent = d.investTitle;
+      document.getElementById("investDesc").textContent = d.investDesc;
+      document.getElementById("slotsText").textContent = d.slots(state.promoLeft);
+      document.getElementById("investBtn").textContent = d.investBtn(state.promoLeft > 0);
+      document.getElementById("minWithdrawBadge").textContent = d.minWithdraw;
+      document.getElementById("withdrawTitle").textContent = d.withdrawTitle;
+      document.getElementById("methodLabel").textContent = d.methodLabel;
+      document.getElementById("walletAddress").placeholder = d.walletPh;
+      document.getElementById("withdrawBtn").textContent = d.withdrawBtn;
+      document.getElementById("depositTitle").textContent = d.depositTitle;
+      document.getElementById("depositSub").textContent = d.depositSub;
+      document.getElementById("customDepositBtn").textContent = d.customDepositBtn;
+      document.getElementById("closeModalBtn").textContent = d.close;
+
+      ["navHome","navTasks","navInvest","navWithdraw"].forEach((id, i) => {
+        document.getElementById(id).textContent = d.nav[i];
+      });
+
+      const usd = (state.stars * STAR_PRICE_USD).toFixed(2);
+      document.getElementById("balanceStars").textContent = `${state.stars} ★`;
+      document.getElementById("balanceUsd").textContent = `≈ $${usd}`;
+      document.getElementById("withdrawCalc").textContent =
+        `500 ★ = $9.00 • 100 ★ = $1.80 • ${state.stars} ★ ($${usd})`;
+
+      ["tg1","fb1"].forEach(id => {
+        const btn = document.getElementById("task-" + id);
+        if (state.tasks[id]) { btn.disabled = true; btn.textContent = "✓"; }
+      });
+
+      const packsEl = document.getElementById("depositPacks");
+      packsEl.innerHTML = "";
+      packs.forEach(n => {
+        const b = document.createElement("button");
+        b.className = "btn btn-primary";
+        b.textContent = d.payPack(n);
+        b.onclick = () => submitDeposit(n);
+        packsEl.appendChild(b);
+      });
+      updateWithdrawPreview();
+    }
+
+    function toggleLang() { state.lang = state.lang === "ru" ? "en" : "ru"; save(); render(); }
+    function switchTab(name) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.getElementById("tab-" + name).classList.add("active");
+    }
+    function openDepositModal() { document.getElementById("depositModal").classList.add("open"); }
+    function closeDepositModal() { document.getElementById("depositModal").classList.remove("open"); }
+
+    function submitDeposit(stars) {
+      const amount = Number(stars);
+      if (!Number.isFinite(amount) || amount < MIN_DEPOSIT) {
+        closeDepositModal();
+        showToast("homeToast", t().minDepositErr);
+        return;
+      }
+      closeDepositModal();
+      showToast("homeToast", t().pendingDeposit(amount));
+      sendToBot({ type: "deposit", stars: amount, usd: +(amount * STAR_PRICE_USD).toFixed(2), lang: state.lang });
+    }
+
+    function submitCustomDeposit() {
+      const val = Number(document.getElementById("customDepositStars").value || 0);
+      submitDeposit(val);
+    }
+
+    function claimTask(id, url) {
+      window.open(url, "_blank");
+      if (state.tasks[id]) return;
+      state.tasks[id] = true;
+      state.stars += 5;
+      save(); render();
+      showToast("taskToast", t().taskDone);
+      sendToBot({ type: "task", task: id, reward: 5, lang: state.lang });
+    }
+
+    function runInvest() {
+      if (state.stars < 300) return showToast("investToast", t().noStars);
+      const promo = state.promoLeft > 0;
+      const ret = promo ? 450 : 350;
+      state.stars = state.stars - 300 + ret;
+      if (promo) state.promoLeft -= 1;
+      save(); render();
+      showToast("investToast", t().investOk(ret));
+      sendToBot({ type: "invest", spent: 300, returned: ret, promo, lang: state.lang });
+    }
+
+    function updateWithdrawPreview() {
+      const val = Number(document.getElementById("withdrawStars").value || 0);
+      document.getElementById("withdrawUsdPreview").textContent =
+        `≈ $${(val * STAR_PRICE_USD).toFixed(2)}`;
+    }
+
+    function submitWithdraw() {
+      const stars = Number(document.getElementById("withdrawStars").value || 0);
+      const method = document.getElementById("withdrawMethod").value;
+      const wallet = document.getElementById("walletAddress").value.trim();
+      if (stars < MIN_WITHDRAW) return showToast("withdrawToast", t().minErr);
+      if (!wallet) return showToast("withdrawToast", t().walletErr);
+      if (stars > state.stars) return showToast("withdrawToast", t().noStars);
+
+      state.stars -= stars;
+      save(); render();
+      showToast("withdrawToast", t().pendingWithdraw(stars, method));
+      sendToBot({ type: "withdraw", stars, usd: +(stars * STAR_PRICE_USD).toFixed(2), method, wallet, lang: state.lang });
+    }
+
+    render();
+  </script>
 </body>
 </html>
