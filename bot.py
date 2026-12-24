@@ -3,7 +3,12 @@ import json
 import asyncio
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import CommandStart
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from aiogram.types import (
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+    WebAppInfo,
+    MenuButtonWebApp,
+)
 
 
 def require_env(name: str) -> str:
@@ -24,7 +29,7 @@ dp = Dispatcher()
 @dp.message(CommandStart())
 async def start_handler(message: types.Message):
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Open", web_app=WebAppInfo(url=WEB_APP_URL))]
+        [InlineKeyboardButton(text="💎 Open", web_app=WebAppInfo(url=WEB_APP_URL))]
     ])
     text = (
         "💎 <b>Бриллиант</b> — платформа звёзд и инвестиций.\n\n"
@@ -66,6 +71,12 @@ async def webapp_data_handler(message: types.Message):
 
 
 async def main():
+    await bot.set_chat_menu_button(
+        menu_button=MenuButtonWebApp(
+            text="Open",
+            web_app=WebAppInfo(url=WEB_APP_URL),
+        )
+    )
     print("Бот Бриллиант запущен...")
     await dp.start_polling(bot)
 
