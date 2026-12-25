@@ -18,6 +18,9 @@
       --ok: #22c55e;
       --border: rgba(255, 255, 255, 0.09);
       --brand-grad: linear-gradient(135deg, #f5b942, #f59e0b);
+      --globe-bg: #2563eb;
+      --globe-border: #60a5fa;
+      --globe-text: #ffffff;
     }
     body[data-theme="ocean"] { --gold: #38bdf8; --gold-text: #06131f; --brand-grad: linear-gradient(135deg, #38bdf8, #2563eb); }
     body[data-theme="emerald"] { --gold: #34d399; --gold-text: #051b14; --brand-grad: linear-gradient(135deg, #34d399, #059669); }
@@ -25,19 +28,65 @@
     body[data-theme="multicolor"] { --gold: #f5b942; --gold-text: #140f07; --brand-grad: linear-gradient(90deg, #f5b942, #ec4899, #38bdf8, #34d399); }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; }
-    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(11, 15, 23, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: rgba(11, 15, 23, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
     .brand-mark { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .vip-pill { display: none; background: rgba(245, 185, 66, 0.18); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.45); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
     .vip-pill.active { display: inline-block; }
+
+    /* زر الكرة الأرضية بلون ثابت وزاهي لا يتغير مع الثيم */
+    .lang-wrap { position: relative; }
+    .globe-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--globe-bg) !important;
+      color: var(--globe-text) !important;
+      border: 1px solid var(--globe-border) !important;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      white-space: nowrap;
+    }
+    .lang-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline-end: 0;
+      background: #121a2a;
+      border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 12px;
+      padding: 6px;
+      min-width: 118px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      z-index: 40;
+    }
+    .lang-menu.open { display: flex; flex-direction: column; gap: 3px; }
+    .lang-opt {
+      background: transparent;
+      color: #f3f6fc;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: start;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .lang-opt:hover, .lang-opt.active { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
+
     .select-ui { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
 
     .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; direction: ltr; }
-    .ticker-track { display: inline-flex; gap: 12px; white-space: nowrap; will-change: transform; animation: tickerLtr 34s linear infinite; }
+    .ticker-track { display: inline-flex; gap: 12px; white-space: nowrap; will-change: transform; animation: tickerLtr 36s linear infinite; }
     .ticker-track:hover { animation-play-state: paused; }
     .ticker-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
     .ticker-ok { color: var(--ok); }
-    .ticker-real { border-color: rgba(34, 197, 94, 0.45); }
+    .ticker-real { border-color: rgba(34, 197, 94, 0.65); background: rgba(22, 101, 52, 0.22); }
+    .ticker-meta { color: var(--muted); font-size: 11px; font-weight: 600; }
     @keyframes tickerLtr { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
 
     main { max-width: 580px; margin: 0 auto; padding: 14px 16px; }
@@ -106,10 +155,19 @@
 <body data-theme="gold">
   <header>
     <div class="brand">💎 <span class="brand-mark">Бриллиант</span><span class="vip-pill" id="vipPill">VIP</span></div>
-    <select class="select-ui" id="langSelect" aria-label="Language">
-      <option value="ru">RU</option><option value="en">EN</option><option value="ar">AR</option>
-      <option value="fr">FR</option><option value="es">ES</option><option value="zh">ZH</option>
-    </select>
+    <div class="lang-wrap">
+      <button class="globe-btn" id="globeBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span>🌐</span><span id="langCode">AR</span>
+      </button>
+      <div class="lang-menu" id="langMenu" role="menu">
+        <button class="lang-opt" type="button" data-lang="ru">🇷🇺 RU</button>
+        <button class="lang-opt" type="button" data-lang="en">🇬🇧 EN</button>
+        <button class="lang-opt" type="button" data-lang="ar">🇹🇳 AR</button>
+        <button class="lang-opt" type="button" data-lang="fr">🇫🇷 FR</button>
+        <button class="lang-opt" type="button" data-lang="es">🇪🇸 ES</button>
+        <button class="lang-opt" type="button" data-lang="zh">🇨🇳 ZH</button>
+      </div>
+    </div>
   </header>
 
   <div class="ticker-wrap"><div class="ticker-track" id="tickerTrack"></div></div>
@@ -348,6 +406,7 @@
     const FIRST_NAMES = ["anass", "salma", "youssef", "nour", "karim", "maya", "omar", "lina", "adam", "sara", "tariq", "hana", "rami", "dina", "bilal", "farah", "zayd", "leila", "marius", "elena", "lucas", "sofia", "mateo", "chloe", "dmitry", "anna", "ivan", "olga", "chen", "mei"];
     const LAST_NAMES = ["haddad", "mansour", "benali", "khoury", "farouk", "salah", "morris", "dubois", "silva", "kowalski", "petrov", "sokolov", "chen", "wong", "garcia", "rossi", "meyer", "taylor", "ali", "hassan"];
     const AMOUNTS_USD = ["6.00", "6.40", "7.20", "8.50", "9.60", "11.00", "12.80", "15.00", "15.60", "17.40", "19.20", "21.00", "24.50", "28.00", "32.40"];
+    const SYMBOLS = ["_", ".", "-"];
 
     const WHEEL_SLICES = [
       { label: "+15 XP", xp: 15, color: "#1f2b42" },
@@ -359,34 +418,41 @@
     ];
 
     function maskName(raw) {
-      const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "");
-      if (clean.length <= 4) return clean.slice(0, 2) + "**" + clean.slice(-1);
-      return clean.slice(0, 2) + "**" + clean.slice(-2);
+      const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF_.-]/g, "");
+      const core = clean.replace(/[_.-]/g, "");
+      if (core.length <= 4) return core.slice(0, 2) + "**" + core.slice(-1);
+      return core.slice(0, 2) + "**" + core.slice(-2);
     }
 
-    function buildEndlessNames(count = 60) {
-      const out = [];
-      let seed = (Date.now() % 997) + 13;
-      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
-      for (let i = 0; i < count; i++) {
-        const f = FIRST_NAMES[Math.floor(rand() * FIRST_NAMES.length)];
-        const l = LAST_NAMES[Math.floor(rand() * LAST_NAMES.length)];
-        const sep = rand() > 0.5 ? "_" : "";
-        const num = rand() > 0.65 ? String(Math.floor(rand() * 89) + 10) : "";
-        const masked = maskName(`${f}${sep}${l}${num}`);
-        const usd = AMOUNTS_USD[Math.floor(rand() * AMOUNTS_USD.length)];
-        out.push({ text: `${masked} • $${usd}`, real: false });
-      }
-      return out;
+    function formatClock(dateObj = new Date()) {
+      return dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function generateFakeEntry(seedHint = 0) {
+      const r = () => Math.random();
+      const f = FIRST_NAMES[Math.floor(r() * FIRST_NAMES.length)];
+      const l = LAST_NAMES[Math.floor(r() * LAST_NAMES.length)];
+      const mode = (seedHint + Math.floor(r() * 3)) % 3; // 0: رقم في الآخر, 1: بدون رقم, 2: رمز
+      let raw = `${f}${l}`;
+      if (mode === 0) raw = `${f}${l}${Math.floor(r() * 90) + 10}`;
+      else if (mode === 2) raw = `${f}${SYMBOLS[Math.floor(r() * SYMBOLS.length)]}${l}`;
+      const masked = maskName(raw);
+      const usd = AMOUNTS_USD[Math.floor(r() * AMOUNTS_USD.length)];
+      const delaySec = [22, 30, 45, 60, 75, 95][Math.floor(r() * 6)];
+      return { text: `${masked} • $${usd}`, time: formatClock(new Date(Date.now() - delaySec * 1000)), real: false, delaySec };
+    }
+
+    function buildEndlessNames(count = 24) {
+      return Array.from({ length: count }, (_, i) => generateFakeEntry(i));
     }
 
     const I18N = {
-      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipNotice: "<strong>Временные привилегии VIP (7 дней):</strong> мгновенный вывод и снижение комиссии за вывод (база 500 ★ = $6.40).", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
-      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipNotice: "<strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (500 ★ = $6.40 لـ VIP).", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
-      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipNotice: "<strong>Temporary VIP perks (7 days):</strong> instant withdrawal + reduced withdrawal fees (500 ★ = $6.40 for VIP).", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
-      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipNotice: "<strong>Avantages VIP temporaires (7 jours) :</strong> retrait instantané + frais réduits (500 ★ = 6,40 $).", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
-      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipNotice: "<strong>Beneficios VIP temporales (7 días):</strong> retiro instantáneo y comisiones reducidas (500 ★ = $6.40).", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
-      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipNotice: "<strong>限时 VIP 特权（7 天）：</strong>极速提现 + 降低提现手续费（VIP 500 ★ = $6.40）。", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
+      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipNotice: "<strong>Временные привилегии VIP (7 дней):</strong> мгновенный вывод и снижение комиссии за вывод (база 500 ★ = $6.40).", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано", realTag: "REAL" },
+      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipNotice: "<strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (500 ★ = $6.40 لـ VIP).", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ", realTag: "حقيقي" },
+      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipNotice: "<strong>Temporary VIP perks (7 days):</strong> instant withdrawal + reduced withdrawal fees (500 ★ = $6.40 for VIP).", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied", realTag: "REAL" },
+      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipNotice: "<strong>Avantages VIP temporaires (7 jours) :</strong> retrait instantané + frais réduits (500 ★ = 6,40 $).", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié", realTag: "RÉEL" },
+      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipNotice: "<strong>Beneficios VIP temporales (7 días):</strong> retiro instantáneo y comisiones reducidas (500 ★ = $6.40).", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado", realTag: "REAL" },
+      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipNotice: "<strong>限时 VIP 特权（7 天）：</strong>极速提现 + 降低提现手续费（VIP 500 ★ = $6.40）。", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制", realTag: "真实" }
     };
 
     const TASKS = [
@@ -397,12 +463,12 @@
       { id: "ig_partner_1", label: "IG • Partner Profile", url: "https://instagram.com", reward: 3 }
     ];
 
-    let lang = localStorage.getItem("brilliant_lang") || "ru";
-    if (!I18N[lang]) lang = "ru";
+    let lang = localStorage.getItem("brilliant_lang") || "ar";
+    if (!I18N[lang]) lang = "ar";
     let theme = localStorage.getItem("brilliant_theme") || "gold";
     let adminFilter = "vip_pending";
     let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
-    let syntheticTicker = buildEndlessNames(60);
+    let syntheticTicker = buildEndlessNames(24);
     let wheelAngle = 0;
     let wheelSpinning = false;
     let wheelSpinsLeft = Number(localStorage.getItem("brilliant_wheel_spins") ?? 2);
@@ -414,7 +480,17 @@
     function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k; }
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000); }
     function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); drawWheel(wheelAngle); }
-    function setLang(nextLang) { lang = I18N[nextLang] ? nextLang : "ru"; try { localStorage.setItem("brilliant_lang", lang); } catch (_) {} document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; renderUI(); }
+    function setLang(nextLang) {
+      lang = I18N[nextLang] ? nextLang : "ru";
+      try { localStorage.setItem("brilliant_lang", lang); } catch (_) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langCode").textContent = lang.toUpperCase();
+      document.querySelectorAll(".lang-opt").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      document.getElementById("langMenu").classList.remove("open");
+      document.getElementById("globeBtn").setAttribute("aria-expanded", "false");
+      renderUI();
+    }
 
     function drawWheel(angleRad) {
       const canvas = document.getElementById("wheelCanvas");
@@ -426,20 +502,11 @@
       WHEEL_SLICES.forEach((slice, i) => {
         const start = angleRad + i * step;
         const end = start + step;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, r, start, end);
-        ctx.closePath();
-        ctx.fillStyle = slice.color;
-        ctx.fill();
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + step / 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(slice.label, r - 12, 4);
-        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
+        ctx.fillStyle = slice.color; ctx.fill();
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + step / 2);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right";
+        ctx.fillText(slice.label, r - 12, 4); ctx.restore();
       });
     }
 
@@ -458,9 +525,8 @@
         const ease = 1 - Math.pow(1 - p, 3);
         wheelAngle = startAngle + (targetAngle - startAngle) * ease;
         drawWheel(wheelAngle);
-        if (p < 1) {
-          requestAnimationFrame(frame);
-        } else {
+        if (p < 1) requestAnimationFrame(frame);
+        else {
           wheelSpinning = false;
           wheelSpinsLeft = Math.max(0, wheelSpinsLeft - 1);
           try { localStorage.setItem("brilliant_wheel_spins", String(wheelSpinsLeft)); } catch (_) {}
@@ -468,8 +534,7 @@
           state.xp = Number(state.xp || 0) + prize.xp;
           document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
           document.getElementById("wheelResult").textContent = `النتيجة: ${prize.label}`;
-          renderUI();
-          showToast(`ربحت ${prize.label}`);
+          renderUI(); showToast(`ربحت ${prize.label}`);
         }
       }
       requestAnimationFrame(frame);
@@ -484,7 +549,8 @@
         if (!isWd || (st && st !== "paid" && st !== "done")) continue;
         const rawName = item.username || item.user_label || item.wallet || "user";
         const usd = item.usd ? `$${Number(item.usd).toFixed(2)}` : (String(item.amount || "").match(/\$\d+(\.\d+)?/)?.[0] || "");
-        real.push({ text: `${maskName(rawName)} ${usd ? "• " + usd : ""}`.trim(), real: true });
+        const timeStr = item.time || item.created_at || formatClock();
+        real.push({ text: `${maskName(rawName)} ${usd ? "• " + usd : ""}`.trim(), time: timeStr, real: true });
       }
       return real;
     }
@@ -501,7 +567,21 @@
         merged.push(syntheticTicker[i]);
       }
       const doubled = [...merged, ...merged];
-      document.getElementById("tickerTrack").innerHTML = doubled.map(it => `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text}</div>`).join("");
+      document.getElementById("tickerTrack").innerHTML = doubled.map(it => {
+        const badge = it.real ? `<span class="ticker-meta">[${t("realTag")} • ${it.time}]</span>` : `<span class="ticker-meta">[${it.time}]</span>`;
+        return `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text} ${badge}</div>`;
+      }).join("");
+    }
+
+    function scheduleVariableFakeDrops() {
+      const delaysMs = [25000, 30000, 45000, 60000, 75000];
+      const nextDelay = delaysMs[Math.floor(Math.random() * delaysMs.length)];
+      setTimeout(() => {
+        syntheticTicker.unshift(generateFakeEntry());
+        if (syntheticTicker.length > 36) syntheticTicker.pop();
+        renderTicker();
+        scheduleVariableFakeDrops();
+      }, nextDelay);
     }
 
     function switchTab(name) {
@@ -548,7 +628,7 @@
     }
 
     function renderUI() {
-      document.getElementById("langSelect").value = lang;
+      document.getElementById("langCode").textContent = lang.toUpperCase();
       document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
       document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
       document.getElementById("heroTitle").textContent = t("hero");
@@ -659,7 +739,18 @@
       await syncState(); showToast(t("st_pending")); switchTab("home");
     }
 
-    document.getElementById("langSelect").addEventListener("change", e => setLang(e.target.value));
+    document.getElementById("globeBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const menu = document.getElementById("langMenu");
+      const open = menu.classList.toggle("open");
+      document.getElementById("globeBtn").setAttribute("aria-expanded", String(open));
+    });
+    document.querySelectorAll(".lang-opt").forEach(btn => btn.addEventListener("click", () => setLang(btn.dataset.lang)));
+    document.addEventListener("click", () => {
+      document.getElementById("langMenu").classList.remove("open");
+      document.getElementById("globeBtn").setAttribute("aria-expanded", "false");
+    });
+
     document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.addEventListener("click", () => setTheme(btn.dataset.theme)));
     document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.querySelectorAll("button[data-dep]").forEach(btn => btn.addEventListener("click", () => deposit(btn.dataset.dep)));
@@ -703,7 +794,7 @@
     document.getElementById("btnRefreshAdmin").addEventListener("click", loadAdminQueues);
     document.getElementById("adminList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-adm-act]"); if (btn) adminAction(btn.dataset.wd, btn.dataset.admAct); });
 
-    setTheme(theme); setLang(lang); renderTicker(); drawWheel(wheelAngle); syncState();
+    setTheme(theme); setLang(lang); renderTicker(); scheduleVariableFakeDrops(); drawWheel(wheelAngle); syncState();
   </script>
 </body>
 </html>
