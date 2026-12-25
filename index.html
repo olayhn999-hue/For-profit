@@ -72,6 +72,8 @@
     .btn-ban { background: rgba(245, 158, 11, 0.18); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
     input, select { width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 14px; }
     .pay-sheet { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .vip-notice { background: rgba(245, 185, 66, 0.11); border: 1px solid rgba(245, 185, 66, 0.42); border-radius: 14px; padding: 11px 13px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.5; }
+    .vip-notice strong { color: var(--gold); }
     .copy-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 12px; word-break: break-all; }
     .tx-list { display: flex; flex-direction: column; gap: 8px; }
     .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; font-size: 13px; }
@@ -83,17 +85,15 @@
     .alert-err { margin-top: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: none; }
     .toast { position: fixed; left: 16px; right: 16px; bottom: 82px; max-width: 548px; margin: 0 auto; background: #182235; border: 1px solid var(--gold); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 30; }
 
-    /* عجلة الحظ */
     .wheel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .wheel-stage { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
     .wheel-pointer { position: absolute; top: -6px; z-index: 5; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 22px solid var(--gold); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
     #wheelCanvas { width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
 
-    /* جدول مزايا الاستثمار */
     .benefits-table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); }
     table.benefits-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
-    table.benefits-table th, table.benefits-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    table.benefits-table th { background: rgba(255,255,255,0.03); color: var(--gold); font-weight: 800; }
+    table.benefits-table th, table.benefits-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.benefits-table th { background: rgba(255,255,255,0.04); color: var(--gold); font-weight: 800; }
     table.benefits-table tr:last-child td { border-bottom: none; }
 
     nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0e131d; border-top: 1px solid var(--border); z-index: 25; }
@@ -186,7 +186,15 @@
       </div>
 
       <div class="card">
-        <div class="badge">VIP • 7d • $1.99</div>
+        <div class="row-between" style="margin-bottom:8px;">
+          <div class="badge" style="margin:0;">VIP • 7d • $1.99</div>
+          <span class="chip" style="color:var(--gold);border-color:rgba(245,185,66,0.35);">عرض مؤقت 7 أيام</span>
+        </div>
+
+        <div class="vip-notice" id="vipNoticeBox">
+          <strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (والسعر المرجعي 500 ★ = $6.40 لـ VIP).
+        </div>
+
         <div class="title" id="vipTitle">VIP статус (7 дней)</div>
         <div class="desc" id="vipDesc">Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.</div>
         <div class="grid-2" style="margin-bottom:10px;">
@@ -243,9 +251,9 @@
       <div class="card"><div class="badge">Лимит 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700">Мест: 20 / 20</div><button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button></div>
 
       <div class="card">
-        <div class="badge" style="margin-bottom:6px;">BENEFITS</div>
-        <div class="title" id="benefitsTitle">مزايا باقات الاستثمار</div>
-        <div class="desc" id="benefitsDesc">قارن بين العائد، عدد المقاعد، ومستوى الأولوية قبل الاشتراك.</div>
+        <div class="badge" style="margin-bottom:6px;">BENEFITS TABLE</div>
+        <div class="title" id="benefitsTitle">جدول مزايا الاستثمار</div>
+        <div class="desc" id="benefitsDesc">مقارنة سريعة لمزايا كل باقة استثمارية.</div>
         <div class="benefits-table-wrap">
           <table class="benefits-table">
             <thead>
@@ -253,27 +261,27 @@
                 <th>الباقة</th>
                 <th>العائد</th>
                 <th>المقاعد</th>
-                <th>الميزة الرئيسية</th>
+                <th>المزايا</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>300 ★</strong></td>
-                <td>320 ★ (+6.6%)</td>
+                <td>320 ★</td>
                 <td>100</td>
-                <td>دخول سريع ومناسب للبداية</td>
+                <td>سحب سريع + عجلة حظ + 5 مهام إضافية (10)</td>
               </tr>
               <tr>
                 <td><strong>500 ★</strong></td>
-                <td>540 ★ (+8.0%)</td>
+                <td>540 ★</td>
                 <td>50</td>
-                <td>توازن جيد + أولوية متوسطة</td>
+                <td>سحب سريع + تخفيض في رسوم السحب + الدخول في القرعة + 3 عجلة حظ + 50 XP</td>
               </tr>
               <tr>
                 <td><strong>700 ★</strong></td>
-                <td>760 ★ (+8.5%)</td>
+                <td>760 ★</td>
                 <td>20</td>
-                <td>أعلى عائد + أولوية قصوى</td>
+                <td>سحب فوري + الدخول في القرعة (75 مضمونة) + 2 عجلة حظ + 5 مهام إضافية + 200 XP</td>
               </tr>
             </tbody>
           </table>
@@ -373,12 +381,12 @@
     }
 
     const I18N = {
-      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
-      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
-      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
-      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
-      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
-      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
+      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipNotice: "<strong>Временные привилегии VIP (7 дней):</strong> мгновенный вывод и снижение комиссии за вывод (база 500 ★ = $6.40).", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
+      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipNotice: "<strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (500 ★ = $6.40 لـ VIP).", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
+      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipNotice: "<strong>Temporary VIP perks (7 days):</strong> instant withdrawal + reduced withdrawal fees (500 ★ = $6.40 for VIP).", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
+      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipNotice: "<strong>Avantages VIP temporaires (7 jours) :</strong> retrait instantané + frais réduits (500 ★ = 6,40 $).", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
+      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipNotice: "<strong>Beneficios VIP temporales (7 días):</strong> retiro instantáneo y comisiones reducidas (500 ★ = $6.40).", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
+      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipNotice: "<strong>限时 VIP 特权（7 天）：</strong>极速提现 + 降低提现手续费（VIP 500 ★ = $6.40）。", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
     };
 
     const TASKS = [
@@ -562,6 +570,7 @@
       const dropBtn = document.getElementById("btnDrop");
       dropBtn.textContent = state.daily_drop_ready ? t("dropBtn") : t("dropWait");
       dropBtn.disabled = !state.daily_drop_ready;
+      document.getElementById("vipNoticeBox").innerHTML = t("vipNotice");
       document.getElementById("vipTitle").textContent = t("vipTitle");
       document.getElementById("vipDesc").textContent = t("vipDesc");
       document.getElementById("cryptoBepAddr").textContent = state.crypto_bep20;
