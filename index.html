@@ -31,22 +31,28 @@
     .vip-pill { display: none; background: rgba(245, 185, 66, 0.18); color: var(--gold); border: 1px solid rgba(245, 185, 66, 0.45); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
     .vip-pill.active { display: inline-block; }
     .select-ui { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; }
-    .ticker-track { display: inline-flex; gap: 14px; white-space: nowrap; will-change: transform; animation: tickerMove 26s linear infinite; }
-    html[dir="rtl"] .ticker-track { animation: tickerMoveRtl 26s linear infinite; }
+
+    /* حركة من اليسار إلى اليمين دائماً */
+    .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; direction: ltr; }
+    .ticker-track { display: inline-flex; gap: 12px; white-space: nowrap; will-change: transform; animation: tickerLtr 34s linear infinite; }
+    .ticker-track:hover { animation-play-state: paused; }
     .ticker-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; }
     .ticker-ok { color: var(--ok); }
-    @keyframes tickerMove { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
-    @keyframes tickerMoveRtl { 0% { transform: translateX(50%); } 100% { transform: translateX(0%); } }
+    .ticker-real { border-color: rgba(34, 197, 94, 0.45); }
+    @keyframes tickerLtr { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
+
     main { max-width: 580px; margin: 0 auto; padding: 14px 16px; }
     .tab { display: none; }
     .tab.active { display: block; }
-    .hero-banner { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 14px; background: linear-gradient(135deg, #1b253b, #101624); }
-    .hero-banner img { width: 100%; height: 120px; object-fit: cover; display: block; opacity: 0.4; }
-    .hero-overlay { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(180deg, rgba(11,15,23,0.1) 0%, rgba(11,15,23,0.92) 100%); }
+
+    .tab-banner { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 14px; background: linear-gradient(135deg, #1b253b, #101624); }
+    .tab-banner img { width: 100%; height: 118px; object-fit: cover; display: block; opacity: 0.48; }
+    .tab-overlay { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(180deg, rgba(11,15,23,0.12) 0%, rgba(11,15,23,0.94) 100%); }
+    .guide-note { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { display: inline-block; background: rgba(245, 185, 66, 0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .badge { display: inline-block; background: rgba(245, 185, 66, 0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
     .title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
     .desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
     .balance { font-size: 32px; font-weight: 900; margin: 4px 0 10px; }
@@ -97,11 +103,12 @@
 
   <main>
     <section id="tab-home" class="tab active">
-      <div class="hero-banner">
-        <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=70" alt="Brilliant" />
-        <div class="hero-overlay">
-          <div class="badge" style="margin-bottom:4px;">BRILLIANT • 6 LANGS</div>
+      <div class="tab-banner">
+        <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=70" alt="Home Banner" />
+        <div class="tab-overlay">
+          <div class="badge" style="margin-bottom:4px;">BRILLIANT • GUIDE</div>
           <div class="title" id="heroTitle" style="margin:0;">Звёзды, задания и быстрые выплаты</div>
+          <div class="guide-note" id="guideHome">ابدأ بشحن رصيدك أو إتمام المهام، ثم اطلب السحب متى وصلت إلى الحد المطلوب.</div>
         </div>
       </div>
 
@@ -128,7 +135,7 @@
           <button class="btn-dark" type="button" data-dep="100">100 ★</button>
           <button class="btn-dark" type="button" data-dep="300">300 ★</button>
           <button class="btn-dark" type="button" data-dep="500">500 ★</button>
-          <button class="btn-dark" type="button" data-dep="700">700 ★</button>
+          <button class="btn-dark" type="button" data-dep="1500">1500 ★</button>
         </div>
         <div class="custom-dep">
           <input id="customDeposit" type="number" min="100" step="1" placeholder="Своя сумма (от 100 ★)" />
@@ -175,26 +182,47 @@
     </section>
 
     <section id="tab-tasks" class="tab">
+      <div class="tab-banner">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=70" alt="Tasks Banner" />
+        <div class="tab-overlay">
+          <div class="badge" style="margin-bottom:4px;">TASKS • GUIDE</div>
+          <div class="title" id="tasksTitle" style="margin:0;">Задания</div>
+          <div class="guide-note" id="guideTasks">افتح الرابط أولاً، انتظر بضع ثوانٍ، ثم اضغط تحقق لإضافة النجوم.</div>
+        </div>
+      </div>
       <div class="card">
-        <div class="badge">TG • YT • X • FB • IG</div>
-        <h2 class="title" id="tasksTitle">Задания</h2>
-        <p class="desc" id="tasksDesc">Откройте задание, дождитесь проверки и получите награду.</p>
+        <p class="desc" id="tasksDesc">Откройте задание и нажмите проверку.</p>
         <div class="tx-list" id="tasksList"></div>
       </div>
     </section>
 
     <section id="tab-invest" class="tab">
+      <div class="tab-banner">
+        <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=70" alt="Invest Banner" />
+        <div class="tab-overlay">
+          <div class="badge" style="margin-bottom:4px;">INVEST • GUIDE</div>
+          <div class="title" style="margin:0;">خطط الاستثمار</div>
+          <div class="guide-note" id="guideInvest">اختر باقة محدودة المقاعد لتحقيق عائد إضافي على نجومك.</div>
+        </div>
+      </div>
       <div class="card"><div class="badge">Лимит 100</div><h2 class="title">300 ★ → 320 ★</h2><div class="desc" id="slots300">Мест: 100 / 100</div><button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button></div>
       <div class="card"><div class="badge">Лимит 50</div><h2 class="title">500 ★ → 540 ★</h2><div class="desc" id="slots500">Мест: 50 / 50</div><button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button></div>
       <div class="card"><div class="badge">Лимит 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700">Мест: 20 / 20</div><button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button></div>
     </section>
 
     <section id="tab-withdraw" class="tab">
+      <div class="tab-banner">
+        <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=900&q=70" alt="Withdraw Banner" />
+        <div class="tab-overlay">
+          <div class="badge" style="margin-bottom:4px;">PAYOUTS • GUIDE</div>
+          <div class="title" id="wdTitle" style="margin:0;">Вывод (от 500 ★)</div>
+          <div class="guide-note" id="guideWithdraw">يمكنك سحب 500 ★ وحتى 15$+ أو أكثر حسب رصيدك، وتأكد من صحة المحفظة.</div>
+        </div>
+      </div>
       <div class="card">
-        <h2 class="title" id="wdTitle">Вывод (от 500 ★)</h2>
         <select id="wdMethod"><option value="Binance">Binance</option><option value="USDT (BEP20)">USDT (BEP20)</option></select>
-        <input id="wdStars" type="number" min="500" step="1" value="500" placeholder="Звёзды (от 500)" />
-        <div class="preview-box"><span id="wdPreviewLbl">К получению:</span><strong id="wdPreviewVal">$6.00</strong></div>
+        <input id="wdStars" type="number" min="500" max="100000" step="1" value="1500" placeholder="Звёзды (от 500)" />
+        <div class="preview-box"><span id="wdPreviewLbl">К получению:</span><strong id="wdPreviewVal">$18.00</strong></div>
         <input id="wdWallet" type="text" placeholder="Кошелёк / Pay ID" />
         <button class="btn-gold" id="wdBtn" type="button">Запросить вывод</button>
         <div class="alert-err" id="wdError"></div>
@@ -238,19 +266,39 @@
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
-    const TICKER_ITEMS = [
-      "@user_4821 • سحب 6$ ناجحة", "@vip_9034 • سحب 7$ ناجحة",
-      "@mira_712 • withdraw $6.00 paid", "@vip_3318 • withdraw $6.40 paid",
-      "@nova_609 • вывод $6.00 выполнен", "@vip_8842 • вывод $6.40 выполнен"
-    ];
+    const FIRST_NAMES = ["anass", "salma", "youssef", "nour", "karim", "maya", "omar", "lina", "adam", "sara", "tariq", "hana", "rami", "dina", "bilal", "farah", "zayd", "leila", "marius", "elena", "lucas", "sofia", "mateo", "chloe", "dmitry", "anna", "ivan", "olga", "chen", "mei"];
+    const LAST_NAMES = ["haddad", "mansour", "benali", "khoury", "farouk", "salah", "morris", "dubois", "silva", "kowalski", "petrov", "sokolov", "chen", "wong", "garcia", "rossi", "meyer", "taylor", "ali", "hassan"];
+    const AMOUNTS_USD = ["6.00", "6.40", "7.20", "8.50", "9.60", "11.00", "12.80", "15.00", "15.60", "17.40", "19.20", "21.00", "24.50", "28.00", "32.40"];
+
+    function maskName(raw) {
+      const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "");
+      if (clean.length <= 4) return clean.slice(0, 2) + "**" + clean.slice(-1);
+      return clean.slice(0, 2) + "**" + clean.slice(-2);
+    }
+
+    function buildEndlessNames(count = 60) {
+      const out = [];
+      let seed = (Date.now() % 997) + 13;
+      const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+      for (let i = 0; i < count; i++) {
+        const f = FIRST_NAMES[Math.floor(rand() * FIRST_NAMES.length)];
+        const l = LAST_NAMES[Math.floor(rand() * LAST_NAMES.length)];
+        const sep = rand() > 0.5 ? "_" : "";
+        const num = rand() > 0.65 ? String(Math.floor(rand() * 89) + 10) : "";
+        const masked = maskName(`${f}${sep}${l}${num}`);
+        const usd = AMOUNTS_USD[Math.floor(rand() * AMOUNTS_USD.length)];
+        out.push({ text: `${masked} • $${usd}`, real: false });
+      }
+      return out;
+    }
 
     const I18N = {
-      ru: { hero: "Звёзды, задания и быстрые выплаты", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksTitle: "Задания", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
-      ar: { hero: "نجوم، مهام، وسحوبات سريعة", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksTitle: "المهام", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
-      en: { hero: "Stars, tasks, and fast payouts", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksTitle: "Tasks", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
-      fr: { hero: "Étoiles, tâches et paiements rapides", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksTitle: "Tâches", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
-      es: { hero: "Estrellas, tareas y pagos rápidos", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksTitle: "Tareas", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
-      zh: { hero: "星星、任务与快速提现", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksTitle: "任务中心", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
+      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано" },
+      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ" },
+      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied" },
+      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié" },
+      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado" },
+      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制" }
     };
 
     const TASKS = [
@@ -266,8 +314,9 @@
     let theme = localStorage.getItem("brilliant_theme") || "gold";
     let adminFilter = "vip_pending";
     let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
+    let syntheticTicker = buildEndlessNames(60);
 
-    let state = { is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0, daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100, invest_500_left: 50, invest_700_left: 20, completed_tasks: [], transactions: [], crypto_bep20: "-", binance_id: "-" };
+    let state = { is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0, daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100, invest_500_left: 50, invest_700_left: 20, completed_tasks: [], transactions: [], live_withdrawals: [], crypto_bep20: "-", binance_id: "-" };
 
     function getUserId() { return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0); }
     function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
@@ -275,7 +324,35 @@
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000); }
     function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); }
     function setLang(nextLang) { lang = I18N[nextLang] ? nextLang : "ru"; try { localStorage.setItem("brilliant_lang", lang); } catch (_) {} document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; renderUI(); }
-    function renderTicker() { const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS]; document.getElementById("tickerTrack").innerHTML = doubled.map(txt => `<div class="ticker-pill"><span class="ticker-ok">●</span> ${txt}</div>`).join(""); }
+
+    function extractRealWithdrawals() {
+      const real = [];
+      const sources = [...(state.live_withdrawals || []), ...(state.transactions || [])];
+      for (const item of sources) {
+        const st = String(item.status || "").toLowerCase();
+        const isWd = item.type === "withdraw" || /withdraw|сحب|вывод/i.test(String(item.amount || "") + String(item.detail || ""));
+        if (!isWd || (st && st !== "paid" && st !== "done")) continue;
+        const rawName = item.username || item.user_label || item.wallet || "user";
+        const usd = item.usd ? `$${Number(item.usd).toFixed(2)}` : (String(item.amount || "").match(/\$\d+(\.\d+)?/)?.[0] || "");
+        real.push({ text: `${maskName(rawName)} ${usd ? "• " + usd : ""}`.trim(), real: true });
+      }
+      return real;
+    }
+
+    function renderTicker() {
+      const realItems = extractRealWithdrawals();
+      const merged = [];
+      let rIdx = 0;
+      for (let i = 0; i < syntheticTicker.length; i++) {
+        if (realItems.length && i % 4 === 0) {
+          merged.push(realItems[rIdx % realItems.length]);
+          rIdx++;
+        }
+        merged.push(syntheticTicker[i]);
+      }
+      const doubled = [...merged, ...merged];
+      document.getElementById("tickerTrack").innerHTML = doubled.map(it => `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text}</div>`).join("");
+    }
 
     function switchTab(name) {
       if (name === "admin" && !state.is_admin) return;
@@ -325,6 +402,10 @@
       document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
       document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
       document.getElementById("heroTitle").textContent = t("hero");
+      document.getElementById("guideHome").textContent = t("gHome");
+      document.getElementById("guideTasks").textContent = t("gTasks");
+      document.getElementById("guideInvest").textContent = t("gInvest");
+      document.getElementById("guideWithdraw").textContent = t("gWd");
       document.getElementById("themeLbl").textContent = t("theme");
       document.getElementById("homeBalanceLbl").textContent = t("bal");
       document.getElementById("balance").textContent = state.stars;
@@ -343,7 +424,6 @@
       document.getElementById("cryptoBepAddr").textContent = state.crypto_bep20;
       document.getElementById("cryptoBinanceId").textContent = state.binance_id;
       document.getElementById("txTitle").textContent = t("txTitle");
-      document.getElementById("tasksTitle").textContent = t("tasksTitle");
       document.getElementById("tasksDesc").textContent = t("tasksDesc");
       document.getElementById("slots300").textContent = t("slots") + ": " + state.promo_left + " / 100";
       document.getElementById("slots500").textContent = t("slots") + ": " + state.invest_500_left + " / 50";
@@ -359,7 +439,7 @@
       document.getElementById("navTasks").textContent = t("navTasks");
       document.getElementById("navInvest").textContent = t("navInvest");
       document.getElementById("navWithdraw").textContent = t("navWithdraw");
-      updateWdPreview(); renderTx(); renderTasks();
+      updateWdPreview(); renderTx(); renderTasks(); renderTicker();
     }
 
     async function syncState() {
