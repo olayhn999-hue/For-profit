@@ -164,6 +164,7 @@
         </button>
         <div class="lang-menu" id="langMenu" role="menu">
           <button class="lang-opt active" type="button" data-lang="ar">🇹🇳 AR</button>
+          <button class="lang-opt" type="button" data-lang="en">🇺🇸 EN</button>
           <button class="lang-opt" type="button" data-lang="fr">🇫🇷 FR</button>
           <button class="lang-opt" type="button" data-lang="ru">🇷🇺 RU</button>
           <button class="lang-opt" type="button" data-lang="es">🇪🇸 ES</button>
@@ -505,6 +506,11 @@
     ];
 
     const INTL_COUNTRIES = {
+      en: [
+        { code: "US", name: "United States (USD)", cur: "USD", sym: "$", rate: 1.0 },
+        { code: "GB", name: "United Kingdom (GBP)", cur: "GBP", sym: "£", rate: 0.79 },
+        { code: "CA", name: "Canada (CAD)", cur: "CAD", sym: "CA$", rate: 1.38 }
+      ],
       fr: [
         { code: "FR", name: "France (EUR)", cur: "EUR", sym: "€", rate: 0.92 },
         { code: "CA", name: "Canada (CAD)", cur: "CAD", sym: "CA$", rate: 1.38 },
@@ -558,6 +564,7 @@
         vipTitle: "اشتراك VIP", vipDesc: "الدفع بالنجوم أو عبر Binance / USDT BEP20.",
         payStars: "★ النجوم", starsHint: "فاتورة تيليغرام مع دعم Google Play عند شراء النجوم.",
         btnVipStars: "شراء بالنجوم (100 ★)", btnVipCrypto: "إرسال Tx / Order ID",
+        vipPaidToast: "تم تفعيل VIP بنجاح!", vipInvoiceErr: "تعذر فتح فاتورة النجوم، تحقق من السيرفر أو رصيدك.",
         txTitle: "المعاملات", txEmpty: "لا توجد معاملات.", tasksTitle: "المهام", open: "فتح", verify: "تحقق", done: "مكتمل",
         investTitle: "خطط الاستثمار", slots: "المقاعد المتبقية", investBtn: "استثمار",
         perk300: "سحب سريع + عجلة حظ + 5 مهام إضافية",
@@ -579,6 +586,39 @@
         errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح داخل تيليغرام.",
         copied: "تم النسخ", realTag: "حقيقي", guest: "غير مسجل", protPrefix: "🛡️ حماية", protSuffix: "% (دائم)"
       },
+      en: {
+        hero: "Stars, tasks & fast payouts", gHome: "Convert stars to your currency and register before withdrawing.",
+        gTasks: "Open a task then tap verify to claim.", gInvest: "XP levels unlock permanent loss protection.",
+        gWd: "Open your Withdraw folder and submit your wallet.", theme: "App Theme",
+        personalInfo: "Personal Info", convertBtn: "Convert to balance", depBtn: "Deposit",
+        wheelTitle: "Lucky Wheel", wheelDesc: "Spin to gain XP and level up.", spinBtn: "🎡 Spin Wheel",
+        dropTitle: "Daily Bonus", dropDesc: "Claim daily XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait",
+        vipBadge: "7 days", vipNotice: "<strong>VIP (7d):</strong> instant payout + lower fees.",
+        vipTitle: "VIP Pass", vipDesc: "Pay with Telegram Stars or Binance / USDT BEP20.",
+        payStars: "★ Stars", starsHint: "Telegram invoice with Google Play support when topping up Stars.",
+        btnVipStars: "Buy with Stars (100 ★)", btnVipCrypto: "Submit Tx / Order ID",
+        vipPaidToast: "VIP activated!", vipInvoiceErr: "Could not open Stars invoice. Check backend or Telegram client.",
+        txTitle: "Transactions", txEmpty: "No transactions.", tasksTitle: "Tasks", open: "Open", verify: "Verify", done: "Done",
+        investTitle: "Invest Plans", slots: "Slots left", investBtn: "Invest",
+        perk300: "Fast payout + wheel + 5 extra tasks",
+        perk500: "Fast payout + lower fees + raffle + 3 wheels + 50 XP",
+        perk700: "Instant payout + raffle (75) + 2 wheels + 5 tasks + 200 XP",
+        benefitsTitle: "Investment Benefits Table", levelsTitle: "Permanent Levels (XP)",
+        thPlan: "Plan", thReturn: "Return", thPerks: "Perks", thLevel: "Level", thXp: "XP", thProtection: "Protection",
+        wdOpenForm: "Open Withdraw Form", wdTitle: "Withdraw (from 500 ★)", wdPreview: "Estimated:",
+        wdBtn: "Confirm Withdraw", wdPh: "Wallet / Pay ID",
+        wdLockMsg: "Registration (First/Last name, password, region) is required before withdrawing.",
+        navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw",
+        authBadge: "Account", authTitle: "Register / Update Account",
+        authDesc: "Required before any withdrawal.",
+        fnLbl: "First Name", lnLbl: "Last Name", pwLbl: "Password", regionLbl: "Region",
+        outsideUs: "Outside US", insideUs: "Inside US (USD)", countryLbl: "Country",
+        saveAuth: "Save Account", closeAuth: "Close",
+        needAuthToast: "Register your account before withdrawing",
+        levelUpToast: "🎉 Level up!",
+        errMin: "Min 500 ★ and wallet.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.",
+        copied: "Copied", realTag: "REAL", guest: "Guest", protPrefix: "🛡️ Protection", protSuffix: "%"
+      },
       fr: {
         hero: "Étoiles et retraits rapides", gHome: "Convertissez vos étoiles et inscrivez-vous pour retirer.",
         gTasks: "Ouvrez puis vérifiez.", gInvest: "Les niveaux XP offrent une protection permanente.",
@@ -588,8 +628,9 @@
         dropTitle: "Bonus quotidien", dropDesc: "XP quotidiens.", dropBtn: "Réclamer", dropWait: "Patientez",
         vipBadge: "7 jours", vipNotice: "<strong>VIP 7j :</strong> retrait rapide et frais réduits.",
         vipTitle: "VIP (7 jours)", vipDesc: "Stars ou Crypto.",
-        payStars: "★ Stars", starsHint: "Facture Telegram Stars.",
+        payStars: "★ Stars", starsHint: "Facture Telegram Stars (Google Play pris en charge).",
         btnVipStars: "Acheter (100 ★)", btnVipCrypto: "Envoyer ID",
+        vipPaidToast: "VIP activé !", vipInvoiceErr: "Impossible d'ouvrir la facture Stars.",
         txTitle: "Transactions", txEmpty: "Aucune.", tasksTitle: "Tâches", open: "Ouvrir", verify: "Vérifier", done: "Fait",
         investTitle: "Investissement", slots: "Places", investBtn: "Investir",
         perk300: "Retrait rapide + roue + 5 tâches",
@@ -622,6 +663,7 @@
         vipTitle: "VIP (7 дней)", vipDesc: "Stars или Crypto.",
         payStars: "★ Stars", starsHint: "Счёт Telegram Stars.",
         btnVipStars: "Купить (100 ★)", btnVipCrypto: "Отправить ID",
+        vipPaidToast: "VIP активирован!", vipInvoiceErr: "Не удалось открыть счёт Stars.",
         txTitle: "Операции", txEmpty: "Пусто.", tasksTitle: "Задания", open: "Открыть", verify: "Проверить", done: "Готово",
         investTitle: "Инвест", slots: "Мест", investBtn: "Инвестировать",
         perk300: "Быстрый вывод + колесо + 5 задач",
@@ -654,6 +696,7 @@
         vipTitle: "VIP (7 días)", vipDesc: "Stars o Crypto.",
         payStars: "★ Stars", starsHint: "Factura Telegram Stars.",
         btnVipStars: "Comprar (100 ★)", btnVipCrypto: "Enviar ID",
+        vipPaidToast: "¡VIP activado!", vipInvoiceErr: "No se pudo abrir la factura de Stars.",
         txTitle: "Historial", txEmpty: "Sin datos.", tasksTitle: "Tareas", open: "Abrir", verify: "Verificar", done: "Listo",
         investTitle: "Invertir", slots: "Cupos", investBtn: "Invertir",
         perk300: "Retiro rápido + ruleta + 5 tareas",
@@ -686,6 +729,7 @@
         vipTitle: "VIP (7天)", vipDesc: "Stars 或 Crypto。",
         payStars: "★ Stars", starsHint: "Telegram Stars 账单。",
         btnVipStars: "购买 (100 ★)", btnVipCrypto: "发送 ID",
+        vipPaidToast: "VIP 已激活！", vipInvoiceErr: "无法打开 Stars 账单。",
         txTitle: "记录", txEmpty: "暂无。", tasksTitle: "任务", open: "打开", verify: "验证", done: "完成",
         investTitle: "投资", slots: "名额", investBtn: "投资",
         perk300: "快速提现 + 轮盘 + 5 任务",
@@ -741,7 +785,7 @@
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3400); }
 
     function getCountriesForLang() {
-      return lang === "ar" ? ARAB_COUNTRIES : (INTL_COUNTRIES[lang] || ARAB_COUNTRIES);
+      return lang === "ar" ? ARAB_COUNTRIES : (INTL_COUNTRIES[lang] || INTL_COUNTRIES.en);
     }
 
     function getCurrencyInfo() {
@@ -1107,14 +1151,37 @@
       showToast(t("copied"));
     }));
 
-    document.getElementById("btnVipStars").addEventListener("click", async () => {
-      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
+    async function openStarsInvoice(endpoint, starsAmount) {
+      const uid = getUserId();
+      if (!uid) return showToast(t("errTg"));
       try {
-        const res = await fetch(`${API_BASE}/api/vip/invoice`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: VIP_STARS_PRICE }) });
+        const res = await fetch(`${API_BASE}${endpoint}`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, stars: starsAmount })
+        });
         const data = await res.json().catch(() => ({}));
-        if (data.invoice_link && tg?.openInvoice) tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") await syncState(); });
-      } catch (_) {}
-    });
+        const link = data.invoice_link || data.url || "";
+        if (link && tg && typeof tg.openInvoice === "function") {
+          tg.openInvoice(link, async (st) => {
+            if (st === "paid") {
+              await syncState();
+              showToast(t("vipPaidToast"));
+            }
+          });
+          return;
+        }
+        if (link && tg && typeof tg.openLink === "function") {
+          tg.openLink(link);
+          return;
+        }
+        showToast(data.detail || data.error || t("vipInvoiceErr"));
+      } catch (_) {
+        showToast(t("vipInvoiceErr"));
+      }
+    }
+
+    document.getElementById("btnVipStars").addEventListener("click", () => openStarsInvoice("/api/vip/invoice", VIP_STARS_PRICE));
 
     document.getElementById("btnVipCrypto").addEventListener("click", async () => {
       const uid = getUserId(); if (!uid) return showToast(t("errTg"));
@@ -1123,18 +1190,13 @@
       try {
         const res = await fetch(`${API_BASE}/api/vip/activate`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, purchase_token: token, channel: "crypto" }) });
         const data = await res.json().catch(() => ({}));
-        if (res.ok) { state = Object.assign({}, state, data); renderUI(); }
+        if (res.ok) { state = Object.assign({}, state, data); renderUI(); showToast(t("vipPaidToast")); }
       } catch (_) {}
     });
 
     async function deposit(stars) {
       const amount = Math.floor(Number(stars || 0)); if (amount < 100) return;
-      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
-      try {
-        const res = await fetch(`${API_BASE}/api/invoice`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: amount }) });
-        const data = await res.json().catch(() => ({}));
-        if (data.invoice_link && tg?.openInvoice) tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") await syncState(); });
-      } catch (_) {}
+      await openStarsInvoice("/api/invoice", amount);
     }
     document.querySelectorAll("button[data-dep]").forEach(b => b.addEventListener("click", () => deposit(b.dataset.dep)));
     document.getElementById("btnCustomDeposit").addEventListener("click", () => deposit(document.getElementById("customDeposit").value));
