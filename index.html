@@ -32,7 +32,6 @@
     .vip-pill.active { display: inline-block; }
     .select-ui { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
 
-    /* حركة من اليسار إلى اليمين دائماً */
     .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; direction: ltr; }
     .ticker-track { display: inline-flex; gap: 12px; white-space: nowrap; will-change: transform; animation: tickerLtr 34s linear infinite; }
     .ticker-track:hover { animation-play-state: paused; }
@@ -83,6 +82,20 @@
     .preview-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; }
     .alert-err { margin-top: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: none; }
     .toast { position: fixed; left: 16px; right: 16px; bottom: 82px; max-width: 548px; margin: 0 auto; background: #182235; border: 1px solid var(--gold); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 30; }
+
+    /* عجلة الحظ */
+    .wheel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .wheel-stage { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
+    .wheel-pointer { position: absolute; top: -6px; z-index: 5; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 22px solid var(--gold); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+    #wheelCanvas { width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+
+    /* جدول مزايا الاستثمار */
+    .benefits-table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); }
+    table.benefits-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
+    table.benefits-table th, table.benefits-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    table.benefits-table th { background: rgba(255,255,255,0.03); color: var(--gold); font-weight: 800; }
+    table.benefits-table tr:last-child td { border-bottom: none; }
+
     nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0e131d; border-top: 1px solid var(--border); z-index: 25; }
     nav button { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 4px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     nav button.active { color: var(--gold); }
@@ -146,6 +159,25 @@
       <div class="card">
         <div class="row-between">
           <div>
+            <div class="badge" style="margin-bottom:4px;">LUCKY WHEEL</div>
+            <div class="title" id="wheelTitle">عجلة الحظ</div>
+            <div class="desc" id="wheelDesc" style="margin-bottom:0;">دوّر العجلة لربح XP أو مكافأة تجريبية على الواجهة.</div>
+          </div>
+          <div class="chip" id="wheelLeftChip">Spins: 2/2</div>
+        </div>
+        <div class="wheel-box" style="margin-top:12px;">
+          <div class="wheel-stage">
+            <div class="wheel-pointer"></div>
+            <canvas id="wheelCanvas" width="210" height="210"></canvas>
+          </div>
+          <button class="btn-gold" id="btnSpinWheel" type="button">🎡 تدوير العجلة</button>
+          <div class="desc" id="wheelResult" style="margin-bottom:0;text-align:center;">اضغط للتدوير ومعرفة جائزتك.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
             <div class="title" id="dropTitle">Ежедневный бонус</div>
             <div class="desc" id="dropDesc" style="margin-bottom:0;">Забирайте XP и поддерживайте серию.</div>
           </div>
@@ -202,12 +234,51 @@
         <div class="tab-overlay">
           <div class="badge" style="margin-bottom:4px;">INVEST • GUIDE</div>
           <div class="title" style="margin:0;">خطط الاستثمار</div>
-          <div class="guide-note" id="guideInvest">اختر باقة محدودة المقاعد لتحقيق عائد إضافي على نجومك.</div>
+          <div class="guide-note" id="guideInvest">اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.</div>
         </div>
       </div>
+
       <div class="card"><div class="badge">Лимит 100</div><h2 class="title">300 ★ → 320 ★</h2><div class="desc" id="slots300">Мест: 100 / 100</div><button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button></div>
       <div class="card"><div class="badge">Лимит 50</div><h2 class="title">500 ★ → 540 ★</h2><div class="desc" id="slots500">Мест: 50 / 50</div><button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button></div>
       <div class="card"><div class="badge">Лимит 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700">Мест: 20 / 20</div><button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button></div>
+
+      <div class="card">
+        <div class="badge" style="margin-bottom:6px;">BENEFITS</div>
+        <div class="title" id="benefitsTitle">مزايا باقات الاستثمار</div>
+        <div class="desc" id="benefitsDesc">قارن بين العائد، عدد المقاعد، ومستوى الأولوية قبل الاشتراك.</div>
+        <div class="benefits-table-wrap">
+          <table class="benefits-table">
+            <thead>
+              <tr>
+                <th>الباقة</th>
+                <th>العائد</th>
+                <th>المقاعد</th>
+                <th>الميزة الرئيسية</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>300 ★</strong></td>
+                <td>320 ★ (+6.6%)</td>
+                <td>100</td>
+                <td>دخول سريع ومناسب للبداية</td>
+              </tr>
+              <tr>
+                <td><strong>500 ★</strong></td>
+                <td>540 ★ (+8.0%)</td>
+                <td>50</td>
+                <td>توازن جيد + أولوية متوسطة</td>
+              </tr>
+              <tr>
+                <td><strong>700 ★</strong></td>
+                <td>760 ★ (+8.5%)</td>
+                <td>20</td>
+                <td>أعلى عائد + أولوية قصوى</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="tab-withdraw" class="tab">
@@ -270,6 +341,15 @@
     const LAST_NAMES = ["haddad", "mansour", "benali", "khoury", "farouk", "salah", "morris", "dubois", "silva", "kowalski", "petrov", "sokolov", "chen", "wong", "garcia", "rossi", "meyer", "taylor", "ali", "hassan"];
     const AMOUNTS_USD = ["6.00", "6.40", "7.20", "8.50", "9.60", "11.00", "12.80", "15.00", "15.60", "17.40", "19.20", "21.00", "24.50", "28.00", "32.40"];
 
+    const WHEEL_SLICES = [
+      { label: "+15 XP", xp: 15, color: "#1f2b42" },
+      { label: "VIP Hint", xp: 10, color: "#2b3d5c" },
+      { label: "+25 XP", xp: 25, color: "#f59e0b" },
+      { label: "+5 XP", xp: 5, color: "#182235" },
+      { label: "+30 XP", xp: 30, color: "#059669" },
+      { label: "Streak+1", xp: 20, color: "#2563eb" }
+    ];
+
     function maskName(raw) {
       const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "");
       if (clean.length <= 4) return clean.slice(0, 2) + "**" + clean.slice(-1);
@@ -315,6 +395,9 @@
     let adminFilter = "vip_pending";
     let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
     let syntheticTicker = buildEndlessNames(60);
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+    let wheelSpinsLeft = Number(localStorage.getItem("brilliant_wheel_spins") ?? 2);
 
     let state = { is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0, daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100, invest_500_left: 50, invest_700_left: 20, completed_tasks: [], transactions: [], live_withdrawals: [], crypto_bep20: "-", binance_id: "-" };
 
@@ -322,8 +405,67 @@
     function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
     function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k; }
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000); }
-    function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); }
+    function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); drawWheel(wheelAngle); }
     function setLang(nextLang) { lang = I18N[nextLang] ? nextLang : "ru"; try { localStorage.setItem("brilliant_lang", lang); } catch (_) {} document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; renderUI(); }
+
+    function drawWheel(angleRad) {
+      const canvas = document.getElementById("wheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+      const step = (Math.PI * 2) / WHEEL_SLICES.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      WHEEL_SLICES.forEach((slice, i) => {
+        const start = angleRad + i * step;
+        const end = start + step;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = slice.color;
+        ctx.fill();
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + step / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(slice.label, r - 12, 4);
+        ctx.restore();
+      });
+    }
+
+    function spinWheel() {
+      if (wheelSpinning) return;
+      if (wheelSpinsLeft <= 0) return showToast("انتهت محاولات عجلة الحظ لليوم");
+      wheelSpinning = true;
+      const idx = Math.floor(Math.random() * WHEEL_SLICES.length);
+      const step = (Math.PI * 2) / WHEEL_SLICES.length;
+      const targetAngle = wheelAngle + Math.PI * 8 + (WHEEL_SLICES.length - idx) * step;
+      const startAngle = wheelAngle;
+      const duration = 2200;
+      const t0 = performance.now();
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+        drawWheel(wheelAngle);
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          wheelSpinning = false;
+          wheelSpinsLeft = Math.max(0, wheelSpinsLeft - 1);
+          try { localStorage.setItem("brilliant_wheel_spins", String(wheelSpinsLeft)); } catch (_) {}
+          const prize = WHEEL_SLICES[idx];
+          state.xp = Number(state.xp || 0) + prize.xp;
+          document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
+          document.getElementById("wheelResult").textContent = `النتيجة: ${prize.label}`;
+          renderUI();
+          showToast(`ربحت ${prize.label}`);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
 
     function extractRealWithdrawals() {
       const real = [];
@@ -412,6 +554,7 @@
       document.getElementById("xpChip").textContent = "XP: " + state.xp;
       document.getElementById("streakChip").textContent = "Streak: " + state.streak_count + "d";
       document.getElementById("rateChip").textContent = "500 ★ = $" + Number(state.withdraw_rate_per_500).toFixed(2);
+      document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
       document.getElementById("customDeposit").placeholder = t("customPh");
       document.getElementById("btnCustomDeposit").textContent = t("depBtn");
       document.getElementById("dropTitle").textContent = t("dropTitle");
@@ -439,7 +582,7 @@
       document.getElementById("navTasks").textContent = t("navTasks");
       document.getElementById("navInvest").textContent = t("navInvest");
       document.getElementById("navWithdraw").textContent = t("navWithdraw");
-      updateWdPreview(); renderTx(); renderTasks(); renderTicker();
+      updateWdPreview(); renderTx(); renderTasks(); renderTicker(); drawWheel(wheelAngle);
     }
 
     async function syncState() {
@@ -512,6 +655,7 @@
     document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.querySelectorAll("button[data-dep]").forEach(btn => btn.addEventListener("click", () => deposit(btn.dataset.dep)));
     document.getElementById("btnCustomDeposit").addEventListener("click", () => deposit(document.getElementById("customDeposit").value));
+    document.getElementById("btnSpinWheel").addEventListener("click", spinWheel);
     document.getElementById("btnDrop").addEventListener("click", async () => {
       const uid = getUserId(); if (!uid) return showToast(t("errTg"));
       const res = await fetch(`${API_BASE}/api/daily-drop`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid }) });
@@ -550,7 +694,7 @@
     document.getElementById("btnRefreshAdmin").addEventListener("click", loadAdminQueues);
     document.getElementById("adminList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-adm-act]"); if (btn) adminAction(btn.dataset.wd, btn.dataset.admAct); });
 
-    setTheme(theme); setLang(lang); renderTicker(); syncState();
+    setTheme(theme); setLang(lang); renderTicker(); drawWheel(wheelAngle); syncState();
   </script>
 </body>
 </html>
