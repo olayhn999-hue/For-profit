@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,74 +27,43 @@
     body[data-theme="rose"] { --gold: #fb7185; --gold-text: #220711; --brand-grad: linear-gradient(135deg, #fb7185, #db2777); }
     body[data-theme="multicolor"] { --gold: #f5b942; --gold-text: #140f07; --brand-grad: linear-gradient(90deg, #f5b942, #ec4899, #38bdf8, #34d399); }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding-bottom: 96px; }
 
-    /* هيدر أبيض وكتابة سوداء مع بقاء الألماسة بلونها الطبيعي */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      background: #ffffff;
-      color: #0b0f17;
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 16px; background: #ffffff; color: #0b0f17;
       border-bottom: 1px solid rgba(11, 15, 23, 0.12);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; color: #0b0f17; }
     .diamond-emoji { filter: none; color: initial; background: none; -webkit-text-fill-color: initial; }
-    .brand-mark { color: #0b0f17; background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: #0b0f17; }
+    .brand-mark { color: #0b0f17; }
     .vip-pill { display: none; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
     .vip-pill.active { display: inline-block; }
 
-    /* زر الكرة الأرضية بلون ثابت وزاهي لا يتغير مع الثيم */
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .profile-mini-btn {
+      background: #0f172a; color: #ffffff; border: none; border-radius: 999px;
+      padding: 7px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
     .lang-wrap { position: relative; }
     .globe-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--globe-bg) !important;
-      color: var(--globe-text) !important;
-      border: 1px solid var(--globe-border) !important;
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--globe-bg) !important; color: var(--globe-text) !important;
+      border: 1px solid var(--globe-border) !important; border-radius: 999px;
+      padding: 7px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); white-space: nowrap;
     }
     .lang-menu {
-      display: none;
-      position: absolute;
-      top: calc(100% + 6px);
-      inset-inline-end: 0;
-      background: #121a2a;
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      border-radius: 12px;
-      padding: 6px;
-      min-width: 118px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
-      z-index: 40;
+      display: none; position: absolute; top: calc(100% + 6px); inset-inline-end: 0;
+      background: #121a2a; border: 1px solid rgba(96, 165, 250, 0.45);
+      border-radius: 12px; padding: 6px; min-width: 118px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55); z-index: 40;
     }
     .lang-menu.open { display: flex; flex-direction: column; gap: 3px; }
-    .lang-opt {
-      background: transparent;
-      color: #f3f6fc;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      text-align: start;
-      font-weight: 700;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .lang-opt { background: transparent; color: #f3f6fc; border: none; border-radius: 8px; padding: 7px 10px; text-align: start; font-weight: 700; font-size: 12px; cursor: pointer; }
     .lang-opt:hover, .lang-opt.active { background: rgba(59, 130, 246, 0.25); color: #93c5fd; }
-
-    .select-ui { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
 
     .ticker-wrap { overflow: hidden; background: var(--card-2); border-bottom: 1px solid var(--border); padding: 8px 0; direction: ltr; }
     .ticker-track { display: inline-flex; gap: 12px; white-space: nowrap; will-change: transform; animation: tickerLtr 36s linear infinite; }
@@ -119,7 +88,17 @@
     .badge { display: inline-block; background: rgba(245, 185, 66, 0.16); color: var(--gold); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
     .title { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
     .desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 12px; }
-    .balance { font-size: 32px; font-weight: 900; margin: 4px 0 10px; }
+
+    .identity-balance-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .balance { font-size: 26px; font-weight: 900; margin: 0; }
+    .fiat-sub { font-size: 13px; color: var(--ok); font-weight: 800; }
+
+    .xp-bar-wrap { width: 100%; height: 12px; background: var(--card-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); margin: 8px 0; }
+    .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #38bdf8, #f5b942); transition: width 0.35s ease; }
+
     .meta-line { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .chip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: var(--muted); }
     .theme-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -148,18 +127,47 @@
     .tx-rejected { color: var(--danger); font-weight: 700; white-space: nowrap; }
     .preview-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; display: flex; justify-content: space-between; }
     .alert-err { margin-top: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-size: 13px; display: none; }
-    .toast { position: fixed; left: 16px; right: 16px; bottom: 82px; max-width: 548px; margin: 0 auto; background: #182235; border: 1px solid var(--gold); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 30; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: 86px; max-width: 548px; margin: 0 auto; background: #182235; border: 1px solid var(--gold); color: var(--text); padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 50; }
+
+    /* عجلة حظ صغيرة تدور في الطرف */
+    .floating-wheel-btn {
+      position: fixed; bottom: 76px; inset-inline-end: 14px; z-index: 35;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: conic-gradient(#f59e0b, #2563eb, #22c55e, #ec4899, #f59e0b);
+      border: 2px solid #ffffff; padding: 3px; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+      animation: floatSpin 7s linear infinite;
+    }
+    .floating-wheel-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #0f172a; color: #ffffff; display: grid; place-items: center;
+      font-size: 20px; font-weight: 900;
+    }
+    @keyframes floatSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
     .wheel-box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .wheel-stage { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
-    .wheel-pointer { position: absolute; top: -6px; z-index: 5; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 22px solid var(--gold); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
-    #wheelCanvas { width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 10px 28px rgba(0,0,0,0.45); }
+    .wheel-pointer { position: absolute; top: -6px; z-index: 5; width: 0; height: 0; border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 22px solid var(--gold); }
+    #wheelCanvas { width: 210px; height: 210px; border-radius: 50%; border: 3px solid var(--gold); }
 
     .benefits-table-wrap { overflow-x: auto; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); }
     table.benefits-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: center; }
     table.benefits-table th, table.benefits-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     table.benefits-table th { background: rgba(255,255,255,0.04); color: var(--gold); font-weight: 800; }
-    table.benefits-table tr:last-child td { border-bottom: none; }
+
+    .withdraw-folder {
+      background: linear-gradient(135deg, rgba(245,185,66,0.14), rgba(37,99,235,0.14));
+      border: 1px solid rgba(245,185,66,0.45); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+
+    /* مودال التسجيل والترقية */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: rgba(5, 8, 15, 0.82); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--gold); border-radius: 20px; padding: 18px; }
 
     nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0e131d; border-top: 1px solid var(--border); z-index: 25; }
     nav button { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 4px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -171,17 +179,20 @@
 <body data-theme="gold">
   <header>
     <div class="brand"><span class="brand-mark">Бриллиант</span><span class="diamond-emoji">💎</span><span class="vip-pill" id="vipPill">VIP</span></div>
-    <div class="lang-wrap">
-      <button class="globe-btn" id="globeBtn" type="button" aria-haspopup="true" aria-expanded="false">
-        <span>🌐</span><span id="langCode">AR</span>
-      </button>
-      <div class="lang-menu" id="langMenu" role="menu">
-        <button class="lang-opt" type="button" data-lang="ru">🇷🇺 RU</button>
-        <button class="lang-opt" type="button" data-lang="en">🇬🇧 EN</button>
-        <button class="lang-opt" type="button" data-lang="ar">🇹🇳 AR</button>
-        <button class="lang-opt" type="button" data-lang="fr">🇫🇷 FR</button>
-        <button class="lang-opt" type="button" data-lang="es">🇪🇸 ES</button>
-        <button class="lang-opt" type="button" data-lang="zh">🇨🇳 ZH</button>
+    <div class="header-actions">
+      <button class="profile-mini-btn" type="button" id="btnOpenAuth">👤 <span id="headerUserMini">حسابي</span></button>
+      <div class="lang-wrap">
+        <button class="globe-btn" id="globeBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span>🌐</span><span id="langCode">AR</span>
+        </button>
+        <div class="lang-menu" id="langMenu" role="menu">
+          <button class="lang-opt" type="button" data-lang="ru">🇷🇺 RU</button>
+          <button class="lang-opt" type="button" data-lang="en">🇬🇧 EN</button>
+          <button class="lang-opt" type="button" data-lang="ar">🇹🇳 AR</button>
+          <button class="lang-opt" type="button" data-lang="fr">🇫🇷 FR</button>
+          <button class="lang-opt" type="button" data-lang="es">🇪🇸 ES</button>
+          <button class="lang-opt" type="button" data-lang="zh">🇨🇳 ZH</button>
+        </div>
       </div>
     </div>
   </header>
@@ -194,13 +205,51 @@
         <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=70" alt="Home Banner" />
         <div class="tab-overlay">
           <div class="badge" style="margin-bottom:4px;">BRILLIANT • GUIDE</div>
-          <div class="title" id="heroTitle" style="margin:0;">Звёзды, задания и быстрые выплаты</div>
-          <div class="guide-note" id="guideHome">ابدأ بشحن رصيدك أو إتمام المهام، ثم اطلب السحب متى وصلت إلى الحد المطلوب.</div>
+          <div class="title" id="heroTitle" style="margin:0;"></div>
+          <div class="guide-note" id="guideHome"></div>
         </div>
       </div>
 
       <div class="card">
-        <div class="desc" id="themeLbl" style="margin-bottom:8px;font-weight:700;">Тема оформления</div>
+        <div class="identity-balance-bar">
+          <div>
+            <div class="desc" style="margin:0 0 2px;" id="lblPersonalInfo">المعلومات الشخصية</div>
+            <strong id="profileFullName">ضيف</strong> • <span class="chip" id="countryChip">EG</span>
+          </div>
+          <div style="text-align:end;">
+            <div class="balance"><span id="balance">0</span> ★</div>
+            <div class="fiat-sub" id="fiatBalance">$0.00</div>
+          </div>
+        </div>
+
+        <div class="desc" id="lblLevelProgress" style="margin-bottom:4px;"></div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+        <div class="meta-line">
+          <div class="chip" id="levelChip">LV.1 Bronze</div>
+          <div class="chip" id="xpChip">XP: 0/1000</div>
+          <div class="chip" id="streakChip">Streak: 0d</div>
+          <div class="chip" id="protectionChip">🛡️ 0%</div>
+        </div>
+
+        <div class="custom-dep" style="margin-bottom:10px;">
+          <input id="convertStarsInput" type="number" min="100" step="50" placeholder="100" />
+          <button class="btn-dark" type="button" id="btnConvertStars">تحويل ★ إلى رصيد</button>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn-dark" type="button" data-dep="100">100 ★</button>
+          <button class="btn-dark" type="button" data-dep="300">300 ★</button>
+          <button class="btn-dark" type="button" data-dep="500">500 ★</button>
+          <button class="btn-dark" type="button" data-dep="1500">1500 ★</button>
+        </div>
+        <div class="custom-dep">
+          <input id="customDeposit" type="number" min="100" step="1" />
+          <button class="btn-gold" style="width:auto;padding:0 16px;" id="btnCustomDeposit" type="button"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="desc" id="themeLbl" style="margin-bottom:8px;font-weight:700;"></div>
         <div class="theme-swatches" id="themeSwatches">
           <button class="swatch active" type="button" data-theme="gold"><span class="dot" style="background:#f5b942;"></span>Gold</button>
           <button class="swatch" type="button" data-theme="ocean"><span class="dot" style="background:#38bdf8;"></span>Ocean</button>
@@ -210,32 +259,12 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="desc" id="homeBalanceLbl">Ваш баланс</div>
-        <div class="balance"><span id="balance">0</span> ★</div>
-        <div class="meta-line">
-          <div class="chip" id="xpChip">XP: 0</div>
-          <div class="chip" id="streakChip">Streak: 0d</div>
-          <div class="chip" id="rateChip">500 ★ = $6.00</div>
-        </div>
-        <div class="grid-2">
-          <button class="btn-dark" type="button" data-dep="100">100 ★</button>
-          <button class="btn-dark" type="button" data-dep="300">300 ★</button>
-          <button class="btn-dark" type="button" data-dep="500">500 ★</button>
-          <button class="btn-dark" type="button" data-dep="1500">1500 ★</button>
-        </div>
-        <div class="custom-dep">
-          <input id="customDeposit" type="number" min="100" step="1" placeholder="Своя сумма (от 100 ★)" />
-          <button class="btn-gold" style="width:auto;padding:0 16px;" id="btnCustomDeposit" type="button">Пополнить</button>
-        </div>
-      </div>
-
-      <div class="card">
+      <div class="card" id="wheelSectionCard">
         <div class="row-between">
           <div>
             <div class="badge" style="margin-bottom:4px;">LUCKY WHEEL</div>
-            <div class="title" id="wheelTitle">عجلة الحظ</div>
-            <div class="desc" id="wheelDesc" style="margin-bottom:0;">دوّر العجلة لربح XP أو مكافأة تجريبية على الواجهة.</div>
+            <div class="title" id="wheelTitle"></div>
+            <div class="desc" id="wheelDesc" style="margin-bottom:0;"></div>
           </div>
           <div class="chip" id="wheelLeftChip">Spins: 2/2</div>
         </div>
@@ -244,53 +273,52 @@
             <div class="wheel-pointer"></div>
             <canvas id="wheelCanvas" width="210" height="210"></canvas>
           </div>
-          <button class="btn-gold" id="btnSpinWheel" type="button">🎡 تدوير العجلة</button>
-          <div class="desc" id="wheelResult" style="margin-bottom:0;text-align:center;">اضغط للتدوير ومعرفة جائزتك.</div>
+          <button class="btn-gold" id="btnSpinWheel" type="button"></button>
+          <div class="desc" id="wheelResult" style="margin-bottom:0;text-align:center;"></div>
         </div>
       </div>
 
       <div class="card">
         <div class="row-between">
           <div>
-            <div class="title" id="dropTitle">Ежедневный бонус</div>
-            <div class="desc" id="dropDesc" style="margin-bottom:0;">Забирайте XP и поддерживайте серию.</div>
+            <div class="title" id="dropTitle"></div>
+            <div class="desc" id="dropDesc" style="margin-bottom:0;"></div>
           </div>
-          <button class="btn-dark btn-sm" id="btnDrop" type="button">Забрать</button>
+          <button class="btn-dark btn-sm" id="btnDrop" type="button"></button>
         </div>
       </div>
 
       <div class="card">
         <div class="row-between" style="margin-bottom:8px;">
           <div class="badge" style="margin:0;">VIP • 7d • $1.99</div>
-          <span class="chip" style="color:var(--gold);border-color:rgba(245,185,66,0.35);">عرض مؤقت 7 أيام</span>
+          <span class="chip" id="vipBadgeTag" style="color:var(--gold);border-color:rgba(245,185,66,0.35);"></span>
         </div>
+        <div class="vip-notice" id="vipNoticeBox"></div>
+        <div class="title" id="vipTitle"></div>
+        <div class="desc" id="vipDesc"></div>
 
-        <div class="vip-notice" id="vipNoticeBox">
-          <strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (والسعر المرجعي 500 ★ = $6.40 لـ VIP).
-        </div>
-
-        <div class="title" id="vipTitle">VIP статус (7 дней)</div>
-        <div class="desc" id="vipDesc">Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.</div>
         <div class="grid-2" style="margin-bottom:10px;">
-          <button class="btn-dark" type="button" id="payModePlay">Google Play</button>
-          <button class="btn-dark" type="button" id="payModeCrypto">Crypto (ID / Tx)</button>
+          <button class="btn-gold" type="button" id="payModeStars"></button>
+          <button class="btn-dark" type="button" id="payModeCrypto">Crypto (Binance / BEP20)</button>
         </div>
-        <div class="pay-sheet" id="vipPlayBox">
-          <div class="row-between" style="margin-bottom:6px;"><strong>Google Play Billing</strong><span class="badge" style="margin:0;">$1.99 / 7d</span></div>
-          <input id="vipTokenInput" type="text" placeholder="Google Play Purchase Token" style="margin-bottom:8px;" />
-          <button class="btn-gold" id="btnVipPlay" type="button">Активировать VIP ($1.99)</button>
+
+        <div class="pay-sheet" id="vipStarsBox">
+          <div class="row-between" style="margin-bottom:6px;"><strong>Telegram Stars</strong><span class="badge" style="margin:0;">100 ★ / 7d</span></div>
+          <div class="desc" id="starsHint" style="margin-bottom:10px;"></div>
+          <button class="btn-gold" id="btnVipStars" type="button"></button>
         </div>
+
         <div class="pay-sheet" id="vipCryptoBox" style="display:none;">
           <div class="row-between"><strong>Crypto Payment</strong><span class="badge" style="margin:0;">$1.99</span></div>
           <div class="copy-row"><span>USDT (BEP20): <code id="cryptoBepAddr">-</code></span><button class="btn-dark btn-sm" type="button" data-copy="cryptoBepAddr">Copy</button></div>
           <div class="copy-row" style="margin-bottom:10px;"><span>Binance ID: <code id="cryptoBinanceId">-</code></span><button class="btn-dark btn-sm" type="button" data-copy="cryptoBinanceId">Copy</button></div>
           <input id="vipTxRefInput" type="text" placeholder="Transaction ID (TxHash) / Binance Order ID" style="margin-bottom:8px;" />
-          <button class="btn-gold" id="btnVipCrypto" type="button">تأكيد الدفع (إرسال ID)</button>
+          <button class="btn-gold" id="btnVipCrypto" type="button"></button>
         </div>
       </div>
 
       <div class="card">
-        <div class="title" id="txTitle">История операций</div>
+        <div class="title" id="txTitle"></div>
         <div class="tx-list" id="txList"></div>
       </div>
     </section>
@@ -300,12 +328,12 @@
         <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=70" alt="Tasks Banner" />
         <div class="tab-overlay">
           <div class="badge" style="margin-bottom:4px;">TASKS • GUIDE</div>
-          <div class="title" id="tasksTitle" style="margin:0;">Задания</div>
-          <div class="guide-note" id="guideTasks">افتح الرابط أولاً، انتظر بضع ثوانٍ، ثم اضغط تحقق لإضافة النجوم.</div>
+          <div class="title" id="tasksTitle" style="margin:0;"></div>
+          <div class="guide-note" id="guideTasks"></div>
         </div>
       </div>
       <div class="card">
-        <p class="desc" id="tasksDesc">Откройте задание и нажмите проверку.</p>
+        <p class="desc" id="tasksDesc"></p>
         <div class="tx-list" id="tasksList"></div>
       </div>
     </section>
@@ -315,69 +343,58 @@
         <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=70" alt="Invest Banner" />
         <div class="tab-overlay">
           <div class="badge" style="margin-bottom:4px;">INVEST • GUIDE</div>
-          <div class="title" style="margin:0;">خطط الاستثمار</div>
-          <div class="guide-note" id="guideInvest">اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.</div>
+          <div class="title" id="investTitle" style="margin:0;"></div>
+          <div class="guide-note" id="guideInvest"></div>
         </div>
       </div>
 
-      <div class="card"><div class="badge">Лимит 100</div><h2 class="title">300 ★ → 320 ★</h2><div class="desc" id="slots300">Мест: 100 / 100</div><button class="btn-gold" id="btn300" type="button" data-plan="300">Инвестировать 300 ★</button></div>
-      <div class="card"><div class="badge">Лимит 50</div><h2 class="title">500 ★ → 540 ★</h2><div class="desc" id="slots500">Мест: 50 / 50</div><button class="btn-gold" id="btn500" type="button" data-plan="500">Инвестировать 500 ★</button></div>
-      <div class="card"><div class="badge">Лимит 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700">Мест: 20 / 20</div><button class="btn-gold" id="btn700" type="button" data-plan="700">Инвестировать 700 ★</button></div>
+      <div class="card"><div class="badge">Limit 100</div><h2 class="title">300 ★ → 320 ★</h2><div class="desc" id="slots300"></div><button class="btn-gold" id="btn300" type="button" data-plan="300"></button></div>
+      <div class="card"><div class="badge">Limit 50</div><h2 class="title">500 ★ → 540 ★</h2><div class="desc" id="slots500"></div><button class="btn-gold" id="btn500" type="button" data-plan="500"></button></div>
+      <div class="card"><div class="badge">Limit 20</div><h2 class="title">700 ★ → 760 ★</h2><div class="desc" id="slots700"></div><button class="btn-gold" id="btn700" type="button" data-plan="700"></button></div>
 
       <div class="card">
-        <div class="badge" style="margin-bottom:6px;">BENEFITS TABLE</div>
-        <div class="title" id="benefitsTitle">جدول مزايا الاستثمار</div>
-        <div class="desc" id="benefitsDesc">مقارنة سريعة لمزايا كل باقة استثمارية.</div>
+        <div class="badge" style="margin-bottom:6px;">PERMANENT LEVELS & BENEFITS</div>
+        <div class="title" id="benefitsTitle"></div>
+        <div class="desc" id="benefitsDesc"></div>
         <div class="benefits-table-wrap">
           <table class="benefits-table">
             <thead>
               <tr>
-                <th>الباقة</th>
-                <th>العائد</th>
-                <th>المقاعد</th>
-                <th>المزايا</th>
+                <th id="thLevel">Level</th>
+                <th id="thXp">XP</th>
+                <th id="thPerk">Permanent Perk</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>300 ★</strong></td>
-                <td>320 ★</td>
-                <td>100</td>
-                <td>سحب سريع + عجلة حظ + 5 مهام إضافية (10)</td>
-              </tr>
-              <tr>
-                <td><strong>500 ★</strong></td>
-                <td>540 ★</td>
-                <td>50</td>
-                <td>سحب سريع + تخفيض في رسوم السحب + الدخول في القرعة + 3 عجلة حظ + 50 XP</td>
-              </tr>
-              <tr>
-                <td><strong>700 ★</strong></td>
-                <td>760 ★</td>
-                <td>20</td>
-                <td>سحب فوري + الدخول في القرعة (75 مضمونة) + 2 عجلة حظ + 5 مهام إضافية + 200 XP</td>
-              </tr>
-            </tbody>
+            <tbody id="levelsTableBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <section id="tab-withdraw" class="tab">
-      <div class="tab-banner">
-        <img src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=900&q=70" alt="Withdraw Banner" />
-        <div class="tab-overlay">
-          <div class="badge" style="margin-bottom:4px;">PAYOUTS • GUIDE</div>
-          <div class="title" id="wdTitle" style="margin:0;">Вывод (от 500 ★)</div>
-          <div class="guide-note" id="guideWithdraw">يمكنك سحب 500 ★ وحتى 15$+ أو أكثر حسب رصيدك، وتأكد من صحة المحفظة.</div>
+      <div class="withdraw-folder" id="withdrawFileCard">
+        <div class="row-between">
+          <div>
+            <div class="badge" style="margin:0 0 4px;">📁 WITHDRAW FILE</div>
+            <div class="title" style="margin:0;" id="wdFileName">ضيف</div>
+            <div class="tx-sub" id="wdFileMeta">LV.1 • 0/1000 XP</div>
+          </div>
+          <div style="text-align:end;">
+            <strong id="wdFileBalance">0 ★</strong>
+            <div class="fiat-sub" id="wdFileFiat">$0.00</div>
+          </div>
         </div>
+        <div class="xp-bar-wrap"><div class="xp-bar-fill" id="wdXpBarFill"></div></div>
+        <button class="btn-gold" type="button" id="btnOpenWithdrawForm"></button>
       </div>
-      <div class="card">
+
+      <div class="card" id="withdrawFormCard">
+        <div class="title" id="wdTitle"></div>
         <select id="wdMethod"><option value="Binance">Binance</option><option value="USDT (BEP20)">USDT (BEP20)</option></select>
-        <input id="wdStars" type="number" min="500" max="100000" step="1" value="1500" placeholder="Звёзды (от 500)" />
-        <div class="preview-box"><span id="wdPreviewLbl">К получению:</span><strong id="wdPreviewVal">$18.00</strong></div>
-        <input id="wdWallet" type="text" placeholder="Кошелёк / Pay ID" />
-        <button class="btn-gold" id="wdBtn" type="button">Запросить вывод</button>
+        <input id="wdStars" type="number" min="500" max="100000" step="1" value="1500" />
+        <div class="preview-box"><span id="wdPreviewLbl"></span><strong id="wdPreviewVal">$18.00</strong></div>
+        <input id="wdWallet" type="text" />
+        <button class="btn-gold" id="wdBtn" type="button"></button>
         <div class="alert-err" id="wdError"></div>
       </div>
     </section>
@@ -385,8 +402,8 @@
     <section id="tab-admin" class="tab">
       <div class="card">
         <div class="row-between">
-          <div><div class="badge" style="margin-bottom:4px;">ADMIN ONLY</div><h2 class="title" style="margin:0;">Панель управления</h2></div>
-          <button class="btn-dark btn-sm" type="button" id="btnRefreshAdmin">Обновить</button>
+          <div><div class="badge" style="margin-bottom:4px;">ADMIN ONLY</div><h2 class="title" style="margin:0;">Admin Panel</h2></div>
+          <button class="btn-dark btn-sm" type="button" id="btnRefreshAdmin">Refresh</button>
         </div>
         <div class="meta-line" style="margin-top:10px;">
           <div class="chip" id="admStats">Pending: 0 • Paid: 0</div>
@@ -404,35 +421,165 @@
     </section>
   </main>
 
+  <button class="floating-wheel-btn" type="button" id="btnFloatingWheel" title="Lucky Wheel">
+    <div class="floating-wheel-inner">🎡</div>
+  </button>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div class="badge">PROFILE & COUNTRY</div>
+      <h3 class="title" id="authTitle"></h3>
+      <input id="authFirstName" type="text" />
+      <input id="authLastName" type="text" />
+      <input id="authPassword" type="password" />
+      <select id="authCountry">
+        <option value="EG">🇪🇬 مصر (EGP)</option>
+        <option value="TN">🇹🇳 تونس (TND)</option>
+        <option value="SA">🇸🇦 السعودية (SAR)</option>
+        <option value="US">🇺🇸 USA (USD)</option>
+        <option value="FR">🇫🇷 France (EUR)</option>
+        <option value="CN">🇨🇳 China (CNY)</option>
+      </select>
+      <button class="btn-gold" type="button" id="btnSaveAuth"></button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <nav>
-    <button class="active" type="button" data-tab="home">★ <span id="navHome">Главная</span></button>
-    <button type="button" data-tab="tasks">📢 <span id="navTasks">Задания</span></button>
-    <button type="button" data-tab="invest">📈 <span id="navInvest">Инвест</span></button>
-    <button type="button" data-tab="withdraw">💳 <span id="navWithdraw">Вывод</span></button>
+    <button class="active" type="button" data-tab="home">★ <span id="navHome"></span></button>
+    <button type="button" data-tab="tasks">📢 <span id="navTasks"></span></button>
+    <button type="button" data-tab="invest">📈 <span id="navInvest"></span></button>
+    <button type="button" data-tab="withdraw">📁 <span id="navWithdraw"></span></button>
     <button type="button" data-tab="admin" id="navAdmin">🛡️ <span>Admin</span></button>
   </nav>
 
   <script>
     const API_BASE = "https://for-profit-production.up.railway.app";
+    const VIP_STARS_PRICE = 100;
+    const FAKE_STEP_MS = 78000;
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
 
-    const FIRST_NAMES = ["anass", "salma", "youssef", "nour", "karim", "maya", "omar", "lina", "adam", "sara", "tariq", "hana", "rami", "dina", "bilal", "farah", "zayd", "leila", "marius", "elena", "lucas", "sofia", "mateo", "chloe", "dmitry", "anna", "ivan", "olga", "chen", "mei"];
-    const LAST_NAMES = ["haddad", "mansour", "benali", "khoury", "farouk", "salah", "morris", "dubois", "silva", "kowalski", "petrov", "sokolov", "chen", "wong", "garcia", "rossi", "meyer", "taylor", "ali", "hassan"];
-    const AMOUNTS_USD = ["6.00", "6.40", "7.20", "8.50", "9.60", "11.00", "12.80", "15.00", "15.60", "17.40", "19.20", "21.00", "24.50", "28.00", "32.40"];
+    const FIRST_NAMES = ["anass", "salma", "youssef", "nour", "karim", "maya", "omar", "lina", "adam", "sara", "tariq", "hana", "rami", "dina", "bilal", "farah", "zayd", "leila", "marius", "elena"];
+    const LAST_NAMES = ["haddad", "mansour", "benali", "khoury", "farouk", "salah", "morris", "dubois", "silva", "kowalski", "petrov", "sokolov", "chen", "wong", "garcia", "rossi"];
+    const AMOUNTS_USD = ["6.00", "6.40", "7.20", "8.50", "9.60", "11.00", "12.80", "15.00", "17.40", "21.00"];
     const SYMBOLS = ["_", ".", "-"];
-    const FAKE_STEP_MS = 78000; // 1.3 دقيقة = 78 ثانية
+
+    const CURRENCY_BY_COUNTRY = {
+      EG: { code: "EGP", symbol: "ج.م", ratePerUsd: 50 },
+      TN: { code: "TND", symbol: "د.ت", ratePerUsd: 3.15 },
+      SA: { code: "SAR", symbol: "ر.س", ratePerUsd: 3.75 },
+      US: { code: "USD", symbol: "$", ratePerUsd: 1 },
+      FR: { code: "EUR", symbol: "€", ratePerUsd: 0.92 },
+      CN: { code: "CNY", symbol: "¥", ratePerUsd: 7.2 }
+    };
+
+    const LEVELS = [
+      { lv: 1, name: "Bronze", minXp: 0, maxXp: 1000, protection: 10, perkAr: "حماية 10% من الخسارة (دائم)", perkEn: "10% loss protection (permanent)" },
+      { lv: 2, name: "Silver", minXp: 1000, maxXp: 3000, protection: 25, perkAr: "حماية 25% + أولوية سحب (دائم)", perkEn: "25% protection + priority (permanent)" },
+      { lv: 3, name: "Gold", minXp: 3000, maxXp: 7000, protection: 50, perkAr: "حماية 50% + تخفيض رسوم (دائم)", perkEn: "50% protection + lower fee (permanent)" },
+      { lv: 4, name: "Diamond", minXp: 7000, maxXp: 15000, protection: 80, perkAr: "حماية 80% + سحب سريع (دائم)", perkEn: "80% protection + fast payout (permanent)" }
+    ];
 
     const WHEEL_SLICES = [
-      { label: "+15 XP", xp: 15, color: "#1f2b42" },
-      { label: "VIP Hint", xp: 10, color: "#2b3d5c" },
-      { label: "+25 XP", xp: 25, color: "#f59e0b" },
-      { label: "+5 XP", xp: 5, color: "#182235" },
-      { label: "+30 XP", xp: 30, color: "#059669" },
-      { label: "Streak+1", xp: 20, color: "#2563eb" }
+      { label: "+150 XP", xp: 150, color: "#1f2b42" },
+      { label: "+250 XP", xp: 250, color: "#2b3d5c" },
+      { label: "+400 XP", xp: 400, color: "#f59e0b" },
+      { label: "+100 XP", xp: 100, color: "#182235" },
+      { label: "+600 XP", xp: 600, color: "#059669" },
+      { label: "+300 XP", xp: 300, color: "#2563eb" }
     ];
+
+    const I18N = {
+      ar: {
+        hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو حوّل النجوم إلى عملة بلدك، واسحب بسهولة.",
+        gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "الترقية بـ XP تمنحك مزايا دائمة وحماية من الخسارة.",
+        gWd: "افتح ملف السحب وأكمل طلبك بالمحفظة الصحيحة.", theme: "ألوان التطبيق",
+        convertBtn: "تحويل ★ إلى رصيد", depBtn: "إيداع", wheelTitle: "عجلة الحظ", wheelDesc: "دوّر العجلة لزيادة XP والترقية للمستوى التالي.",
+        spinBtn: "🎡 تدوير العجلة", wheelIdle: "اضغط للتدوير ومعرفة جائزتك.", dropTitle: "مكافأة يومية",
+        dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار",
+        vipBadge: "عرض مؤقت 7 أيام", vipNotice: "<strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب.",
+        vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "اختر الدفع بالنجوم (Telegram Stars) أو بالكريبتو.",
+        payStars: "★ النجوم (Stars)", starsHint: "يفتح فاتورة تيليغرام الرسمية مع دعم Google Play عند شراء النجوم.",
+        btnVipStars: "شراء VIP بالنجوم (100 ★)", btnVipCrypto: "تأكيد الدفع (إرسال ID)",
+        txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksTitle: "المهام", tasksDesc: "افتح المهمة ثم اضغط تحقق.",
+        open: "فتح", verify: "تحقق", done: "مكتمل", investTitle: "خطط الاستثمار", slots: "المقاعد",
+        investBtn: "استثمار", benefitsTitle: "المستويات والمزايا الدائمة", benefitsDesc: "كل مستوى يُفتح بـ XP يبقى مفعّلاً إلى الأبد.",
+        thLevel: "المستوى", thXp: "XP", thPerk: "الميزة الدائمة", wdOpenForm: "فتح نموذج السحب",
+        wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID",
+        navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "Withdraw",
+        authTitle: "تسجيل الدخول / البيانات الشخصية", fnPh: "الاسم", lnPh: "اللقب", pwPh: "كلمة السر", saveAuth: "حفظ ومتابعة",
+        copied: "تم النسخ", realTag: "حقيقي", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.",
+        errTg: "افتح التطبيق داخل تيليغرام.", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض",
+        levelUpToast: "🎉 ترقية عظيمة! وصلت إلى مستوى {name}"
+      },
+      en: {
+        hero: "Stars, tasks, and fast payouts", gHome: "Convert stars to your country currency and withdraw easily.",
+        gTasks: "Open the link first, then verify to claim stars.", gInvest: "XP upgrades grant permanent loss protection perks.",
+        gWd: "Open your Withdraw file and submit your wallet.", theme: "App Theme",
+        convertBtn: "Convert ★ to Balance", depBtn: "Deposit", wheelTitle: "Lucky Wheel", wheelDesc: "Spin to earn XP and level up.",
+        spinBtn: "🎡 Spin Wheel", wheelIdle: "Tap to spin and see your prize.", dropTitle: "Daily Drop",
+        dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait",
+        vipBadge: "7-day offer", vipNotice: "<strong>Temporary VIP perks (7 days):</strong> instant payout & reduced fee.",
+        vipTitle: "VIP Status (7 days)", vipDesc: "Pay with Telegram Stars or Crypto.",
+        payStars: "★ Stars", starsHint: "Opens Telegram invoice with Google Play support when buying stars.",
+        btnVipStars: "Buy VIP with Stars (100 ★)", btnVipCrypto: "Confirm Payment (Send ID)",
+        txTitle: "Transactions", txEmpty: "No transactions yet.", tasksTitle: "Tasks", tasksDesc: "Open then verify.",
+        open: "Open", verify: "Verify", done: "Done", investTitle: "Investment Plans", slots: "Slots",
+        investBtn: "Invest", benefitsTitle: "Permanent Levels & Perks", benefitsDesc: "XP milestones unlock permanent perks.",
+        thLevel: "Level", thXp: "XP", thPerk: "Permanent Perk", wdOpenForm: "Open Withdraw Form",
+        wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID",
+        navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw",
+        authTitle: "Sign In / Personal Info", fnPh: "First Name", lnPh: "Last Name", pwPh: "Password", saveAuth: "Save & Continue",
+        copied: "Copied", realTag: "REAL", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.",
+        errTg: "Open inside Telegram.", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected",
+        levelUpToast: "🎉 Amazing upgrade! Reached {name}"
+      },
+      fr: { hero: "Étoiles et paiements rapides", gHome: "Convertissez vos étoiles dans la devise de votre pays.", gTasks: "Ouvrez puis vérifiez.", gInvest: "Les niveaux XP débloquent des avantages permanents.", gWd: "Ouvrez votre dossier Withdraw.", theme: "Thème", convertBtn: "Convertir ★", depBtn: "Déposer", wheelTitle: "Roue chance", wheelDesc: "Gagnez des XP.", spinBtn: "🎡 Tourner", wheelIdle: "Cliquez pour tourner.", dropTitle: "Bonus", dropDesc: "XP quotidiens.", dropBtn: "Réclamer", dropWait: "Patientez", vipBadge: "Offre 7j", vipNotice: "<strong>VIP 7 jours :</strong> retrait rapide.", vipTitle: "VIP (7 jours)", vipDesc: "Stars ou Crypto.", payStars: "★ Stars", starsHint: "Facture Telegram Stars.", btnVipStars: "Acheter VIP (100 ★)", btnVipCrypto: "Confirmer ID", txTitle: "Transactions", txEmpty: "Aucune.", tasksTitle: "Tâches", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", investTitle: "Investissement", slots: "Places", investBtn: "Investir", benefitsTitle: "Niveaux permanents", benefitsDesc: "Avantages à vie.", thLevel: "Niveau", thXp: "XP", thPerk: "Avantage", wdOpenForm: "Formulaire retrait", wdTitle: "Retrait (500+ ★)", wdPreview: "Estimation :", wdBtn: "Retirer", wdPh: "Portefeuille", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Withdraw", authTitle: "Connexion", fnPh: "Prénom", lnPh: "Nom", pwPh: "Mot de passe", saveAuth: "Enregistrer", copied: "Copié", realTag: "RÉEL", errMin: "Min 500 ★.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", st_pending: "En attente", st_done: "Fait", st_paid: "Payé", st_rejected: "Refusé", levelUpToast: "🎉 Niveau {name} !" },
+      ru: { hero: "Звёзды и выплаты", gHome: "Конвертируйте звёзды в валюту страны.", gTasks: "Откройте и проверьте.", gInvest: "Уровни XP дают постоянную защиту.", gWd: "Откройте файл Withdraw.", theme: "Тема", convertBtn: "Конвертировать ★", depBtn: "Пополнить", wheelTitle: "Колесо удачи", wheelDesc: "Крутите для XP.", spinBtn: "🎡 Крутить", wheelIdle: "Нажмите для запуска.", dropTitle: "Бонус", dropDesc: "Ежедневный XP.", dropBtn: "Забрать", dropWait: "Ждите", vipBadge: "7 дней", vipNotice: "<strong>VIP 7 дней:</strong> быстрый вывод.", vipTitle: "VIP (7 дней)", vipDesc: "Stars или Crypto.", payStars: "★ Stars", starsHint: "Счёт Telegram Stars.", btnVipStars: "Купить VIP (100 ★)", btnVipCrypto: "Подтвердить ID", txTitle: "Операции", txEmpty: "Пусто.", tasksTitle: "Задания", tasksDesc: "Откройте и проверьте.", open: "Открыть", verify: "Проверить", done: "Готово", investTitle: "Инвест", slots: "Мест", investBtn: "Инвестировать", benefitsTitle: "Уровни и защита", benefitsDesc: "Постоянные бонусы.", thLevel: "Уровень", thXp: "XP", thPerk: "Бонус", wdOpenForm: "Форма вывода", wdTitle: "Вывод (500+ ★)", wdPreview: "К получению:", wdBtn: "Вывести", wdPh: "Кошелёк", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Withdraw", authTitle: "Вход", fnPh: "Имя", lnPh: "Фамилия", pwPh: "Пароль", saveAuth: "Сохранить", copied: "Скопировано", realTag: "REAL", errMin: "Мин 500 ★.", errBal: "Недостаточно.", errTg: "Откройте в Telegram.", st_pending: "Проверка", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", levelUpToast: "🎉 Уровень {name}!" },
+      es: { hero: "Estrellas y pagos", gHome: "Convierte estrellas a tu moneda.", gTasks: "Abre y verifica.", gInvest: "Niveles XP permanentes.", gWd: "Abre Withdraw.", theme: "Tema", convertBtn: "Convertir ★", depBtn: "Depositar", wheelTitle: "Ruleta", wheelDesc: "Gana XP.", spinBtn: "🎡 Girar", wheelIdle: "Toca para girar.", dropTitle: "Bono", dropDesc: "XP diario.", dropBtn: "Reclamar", dropWait: "Espera", vipBadge: "7 días", vipNotice: "<strong>VIP 7 días:</strong> retiro rápido.", vipTitle: "VIP (7 días)", vipDesc: "Stars o Crypto.", payStars: "★ Stars", starsHint: "Factura Telegram Stars.", btnVipStars: "Comprar VIP (100 ★)", btnVipCrypto: "Confirmar ID", txTitle: "Historial", txEmpty: "Sin datos.", tasksTitle: "Tareas", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", investTitle: "Invertir", slots: "Cupos", investBtn: "Invertir", benefitsTitle: "Niveles", benefitsDesc: "Beneficios permanentes.", thLevel: "Nivel", thXp: "XP", thPerk: "Beneficio", wdOpenForm: "Formulario", wdTitle: "Retiro (500+ ★)", wdPreview: "Estimado:", wdBtn: "Retirar", wdPh: "Billetera", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Withdraw", authTitle: "Registro", fnPh: "Nombre", lnPh: "Apellido", pwPh: "Contraseña", saveAuth: "Guardar", copied: "Copiado", realTag: "REAL", errMin: "Mín 500 ★.", errBal: "Saldo bajo.", errTg: "Abre en Telegram.", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", levelUpToast: "🎉 Nivel {name}!" },
+      zh: { hero: "星星与提现", gHome: "将星星兑换为当地货币。", gTasks: "打开并验证。", gInvest: "经验等级永久保护。", gWd: "打开 Withdraw 文件。", theme: "主题", convertBtn: "兑换 ★", depBtn: "充值", wheelTitle: "幸运轮盘", wheelDesc: "获取 XP。", spinBtn: "🎡 旋转", wheelIdle: "点击旋转。", dropTitle: "签到", dropDesc: "每日 XP。", dropBtn: "领取", dropWait: "等待", vipBadge: "7天", vipNotice: "<strong>VIP 7天：</strong>极速提现。", vipTitle: "VIP (7天)", vipDesc: "Stars 或 Crypto。", payStars: "★ Stars", starsHint: "Telegram Stars 账单。", btnVipStars: "购买 VIP (100 ★)", btnVipCrypto: "确认 ID", txTitle: "记录", txEmpty: "暂无。", tasksTitle: "任务", tasksDesc: "打开并验证。", open: "打开", verify: "验证", done: "完成", investTitle: "投资", slots: "名额", investBtn: "投资", benefitsTitle: "永久等级", benefitsDesc: "永久权益。", thLevel: "等级", thXp: "XP", thPerk: "权益", wdOpenForm: "提现表单", wdTitle: "提现 (500+ ★)", wdPreview: "预计：", wdBtn: "提现", wdPh: "钱包", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "Withdraw", authTitle: "登录", fnPh: "名", lnPh: "姓", pwPh: "密码", saveAuth: "保存", copied: "已复制", realTag: "真实", errMin: "至少 500 ★。", errBal: "余额不足。", errTg: "请在 Telegram 打开。", st_pending: "审核中", st_done: "完成", st_paid: "已打款", st_rejected: "已拒绝", levelUpToast: "🎉 升级到 {name}！" }
+    };
+
+    const TASKS = [
+      { id: "tg_sponsor_1", label: "TG • Sponsor Channel", url: "https://t.me/telegram", reward: 5 },
+      { id: "yt_partner_1", label: "YT • Partner Video", url: "https://youtube.com", reward: 3 },
+      { id: "x_partner_1", label: "X • Partner Account", url: "https://x.com", reward: 3 }
+    ];
+
+    let lang = localStorage.getItem("brilliant_lang") || "ar";
+    let theme = localStorage.getItem("brilliant_theme") || "gold";
+    let profile = JSON.parse(localStorage.getItem("brilliant_profile") || "null") || { firstName: "", lastName: "", password: "", country: "EG" };
+    let adminFilter = "vip_pending";
+    let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
+    let wheelAngle = 0, wheelSpinning = false, wheelSpinsLeft = 2;
+
+    let state = {
+      is_admin: false, stars: 0, fiat_usd: 0, xp: 0, is_vip: false, streak_count: 0,
+      daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100,
+      invest_500_left: 50, invest_700_left: 20, completed_tasks: [],
+      transactions: [], live_withdrawals: [], crypto_bep20: "", binance_id: ""
+    };
+
+    function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+    function getUserId() { return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0); }
+    function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
+    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3400); }
+
+    function getLevelInfo(xp) {
+      let current = LEVELS[0];
+      for (const lv of LEVELS) { if (xp >= lv.minXp) current = lv; }
+      const span = Math.max(1, current.maxXp - current.minXp);
+      const pct = Math.max(0, Math.min(100, ((xp - current.minXp) / span) * 100));
+      return { ...current, pct };
+    }
+
+    function formatLocalCurrency(usdAmount) {
+      const c = CURRENCY_BY_COUNTRY[profile.country] || CURRENCY_BY_COUNTRY.EG;
+      const val = Number(usdAmount || 0) * c.ratePerUsd;
+      return `${val.toFixed(2)} ${c.symbol}`;
+    }
 
     function maskName(raw) {
       const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF_.-]/g, "");
@@ -441,66 +588,43 @@
       return core.slice(0, 2) + "**" + core.slice(-2);
     }
 
-    function generateFakeEntry(seedHint = 0) {
-      const r = () => Math.random();
-      const f = FIRST_NAMES[Math.floor(r() * FIRST_NAMES.length)];
-      const l = LAST_NAMES[Math.floor(r() * LAST_NAMES.length)];
-      const mode = (seedHint + Math.floor(r() * 3)) % 3; // 0: رقم في الآخر, 1: بدون أرقام, 2: رمز
-      let raw = `${f}${l}`;
-      if (mode === 0) raw = `${f}${l}${Math.floor(r() * 90) + 10}`;
-      else if (mode === 2) raw = `${f}${SYMBOLS[Math.floor(r() * SYMBOLS.length)]}${l}`;
-      const masked = maskName(raw);
-      const usd = AMOUNTS_USD[Math.floor(r() * AMOUNTS_USD.length)];
-      return { text: `${masked} • $${usd}`, real: false };
+    function syncedFakeEntry(bucketIndex) {
+      const f = FIRST_NAMES[bucketIndex % FIRST_NAMES.length];
+      const l = LAST_NAMES[(bucketIndex * 3) % LAST_NAMES.length];
+      const mode = bucketIndex % 3;
+      const raw = mode === 0 ? `${f}${l}${(bucketIndex % 89) + 10}` : (mode === 2 ? `${f}${SYMBOLS[bucketIndex % SYMBOLS.length]}${l}` : `${f}${l}`);
+      const usd = AMOUNTS_USD[bucketIndex % AMOUNTS_USD.length];
+      return { text: `${maskName(raw)} • $${usd}`, real: false };
     }
 
-    function buildEndlessNames(count = 1) {
-      return Array.from({ length: count }, (_, i) => generateFakeEntry(i));
+    function renderTicker() {
+      const bucket = Math.floor(Date.now() / FAKE_STEP_MS);
+      const fakeList = [syncedFakeEntry(bucket)];
+      const realList = (state.live_withdrawals || []).map(w => ({ text: `${maskName(w.username || "user")} • $${Number(w.usd || 0).toFixed(2)}`, real: true }));
+      const merged = [...realList, ...fakeList];
+      const doubled = [...merged, ...merged];
+      document.getElementById("tickerTrack").innerHTML = doubled.map(it => {
+        const tag = it.real ? ` <span class="ticker-meta">[${t("realTag")}]</span>` : "";
+        return `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text}${tag}</div>`;
+      }).join("");
     }
 
-    const I18N = {
-      ru: { hero: "Звёзды, задания и быстрые выплаты", gHome: "Пополняйте баланс или выполняйте задания и выводите от $6 до $15+.", gTasks: "Откройте ссылку, дождитесь проверки и получите звёзды.", gInvest: "Выберите лимитированный план для прироста баланса.", gWd: "Вывод от 500 ★ до $15+ и выше при наличии баланса.", theme: "Тема оформления", bal: "Ваш баланс", customPh: "Своя сумма (от 100 ★)", depBtn: "Пополнить", dropTitle: "Ежедневный бонус", dropDesc: "Забирайте XP и поддерживайте серию.", dropBtn: "Забрать", dropWait: "Ожидание", vipNotice: "<strong>Временные привилегии VIP (7 дней):</strong> мгновенный вывод и снижение комиссии за вывод (база 500 ★ = $6.40).", vipTitle: "VIP статус (7 дней)", vipDesc: "Вывод 500 ★ = $6.40, приоритет в очереди и бонусы.", txTitle: "История операций", txEmpty: "Операций пока нет.", tasksDesc: "Откройте задание и нажмите проверку.", open: "Открыть", verify: "Проверить", done: "Готово", slots: "Мест", investBtn: "Инвестировать", wdTitle: "Вывод (от 500 ★)", wdPreview: "К получению:", wdBtn: "Запросить вывод", wdPh: "Кошелёк / Pay ID", errMin: "Минимум 500 ★ и кошелёк.", errBal: "Недостаточно звёзд.", errTg: "Откройте в Telegram.", navHome: "Главная", navTasks: "Задания", navInvest: "Инвест", navWithdraw: "Вывод", st_pending: "В проверке", st_done: "Готово", st_paid: "Выплачено", st_rejected: "Отклонено", copied: "Скопировано", realTag: "REAL" },
-      ar: { hero: "نجوم، مهام، وسحوبات سريعة", gHome: "اشحن رصيدك أو نفّذ المهام، واسحب من 6$ حتى 15$+ وأكثر.", gTasks: "افتح الرابط أولاً، انتظر التحقق، ثم استلم مكافأتك.", gInvest: "اختر باقة متاحة لزيادة رصيدك ضمن حدود المقاعد.", gWd: "اسحب 500 ★ أو أكثر (حتى 15$+ وأعلى) مع مراجعة المحفظة.", theme: "ألوان التطبيق", bal: "رصيدك", customPh: "مبلغ مخصص (من 100 ★)", depBtn: "إيداع", dropTitle: "مكافأة يومية", dropDesc: "احصل على XP وحافظ على السلسلة.", dropBtn: "استلام", dropWait: "انتظار", vipNotice: "<strong>مزايا VIP المؤقتة (لمدة 7 أيام):</strong> سحب فوري + تخفيض في رسوم السحب (500 ★ = $6.40 لـ VIP).", vipTitle: "اشتراك VIP (7 أيام)", vipDesc: "سحب 500 ★ = $6.40 مع أولوية.", txTitle: "المعاملات", txEmpty: "لا توجد معاملات بعد.", tasksDesc: "افتح المهمة ثم اضغط تحقق.", open: "فتح", verify: "تحقق", done: "مكتمل", slots: "المقاعد", investBtn: "استثمار", wdTitle: "السحب (من 500 ★)", wdPreview: "القيمة التقديرية:", wdBtn: "طلب سحب", wdPh: "المحفظة / Pay ID", errMin: "الحد الأدنى 500 ★ والمحفظة.", errBal: "رصيد غير كافٍ.", errTg: "افتح التطبيق داخل تيليغرام.", navHome: "الرئيسية", navTasks: "المهام", navInvest: "الاستثمار", navWithdraw: "السحب", st_pending: "قيد المراجعة", st_done: "مكتمل", st_paid: "مدفوع", st_rejected: "مرفوض", copied: "تم النسخ", realTag: "حقيقي" },
-      en: { hero: "Stars, tasks, and fast payouts", gHome: "Deposit or complete tasks, then withdraw $6 to $15+.", gTasks: "Open the link first, wait for check, then claim stars.", gInvest: "Pick an open slot plan to grow your balance.", gWd: "Withdraw 500+ ★ ($15+ and higher) to your wallet.", theme: "App Theme", bal: "Balance", customPh: "Custom stars (min 100)", depBtn: "Deposit", dropTitle: "Daily Drop", dropDesc: "Claim XP and keep your streak.", dropBtn: "Claim", dropWait: "Wait", vipNotice: "<strong>Temporary VIP perks (7 days):</strong> instant withdrawal + reduced withdrawal fees (500 ★ = $6.40 for VIP).", vipTitle: "VIP Status (7 days)", vipDesc: "Withdraw 500 ★ = $6.40, queue priority.", txTitle: "Transactions", txEmpty: "No transactions yet.", tasksDesc: "Open a task, then verify.", open: "Open", verify: "Verify", done: "Done", slots: "Slots", investBtn: "Invest", wdTitle: "Withdraw (min 500 ★)", wdPreview: "Estimated:", wdBtn: "Request Withdraw", wdPh: "Wallet / Pay ID", errMin: "Min 500 ★ and wallet required.", errBal: "Insufficient balance.", errTg: "Open inside Telegram.", navHome: "Home", navTasks: "Tasks", navInvest: "Invest", navWithdraw: "Withdraw", st_pending: "Pending", st_done: "Done", st_paid: "Paid", st_rejected: "Rejected", copied: "Copied", realTag: "REAL" },
-      fr: { hero: "Étoiles, tâches et paiements rapides", gHome: "Déposez ou faites des tâches, retirez de 6$ à 15$+.", gTasks: "Ouvrez le lien puis validez pour recevoir vos étoiles.", gInvest: "Choisissez une offre disponible selon les places.", gWd: "Retirez dès 500 ★ (jusqu'à 15$+ et plus).", theme: "Thème de l'app", bal: "Solde", customPh: "Étoiles (min 100)", depBtn: "Déposer", dropTitle: "Bonus quotidien", dropDesc: "Réclamez des XP.", dropBtn: "Réclamer", dropWait: "Patientez", vipNotice: "<strong>Avantages VIP temporaires (7 jours) :</strong> retrait instantané + frais réduits (500 ★ = 6,40 $).", vipTitle: "Statut VIP (7 jours)", vipDesc: "Retrait 500 ★ = 6,40 $.", txTitle: "Transactions", txEmpty: "Aucune transaction.", tasksDesc: "Ouvrez puis vérifiez.", open: "Ouvrir", verify: "Vérifier", done: "Fait", slots: "Places", investBtn: "Investir", wdTitle: "Retrait (min 500 ★)", wdPreview: "Estimation :", wdBtn: "Demander", wdPh: "Portefeuille / Pay ID", errMin: "Min 500 ★ et portefeuille.", errBal: "Solde insuffisant.", errTg: "Ouvrez dans Telegram.", navHome: "Accueil", navTasks: "Tâches", navInvest: "Investir", navWithdraw: "Retrait", st_pending: "En attente", st_done: "Terminé", st_paid: "Payé", st_rejected: "Refusé", copied: "Copié", realTag: "RÉEL" },
-      es: { hero: "Estrellas, tareas y pagos rápidos", gHome: "Deposita o completa tareas y retira de $6 a $15+.", gTasks: "Abre el enlace y verifica para ganar estrellas.", gInvest: "Elige un plan con cupos disponibles.", gWd: "Retira desde 500 ★ ($15+ o más) a tu billetera.", theme: "Tema de la app", bal: "Saldo", customPh: "Estrellas (mín. 100)", depBtn: "Depositar", dropTitle: "Bono diario", dropDesc: "Reclama XP.", dropBtn: "Reclamar", dropWait: "Espera", vipNotice: "<strong>Beneficios VIP temporales (7 días):</strong> retiro instantáneo y comisiones reducidas (500 ★ = $6.40).", vipTitle: "Estado VIP (7 días)", vipDesc: "Retiro 500 ★ = $6.40.", txTitle: "Transacciones", txEmpty: "Sin transacciones.", tasksDesc: "Abre y verifica.", open: "Abrir", verify: "Verificar", done: "Listo", slots: "Cupos", investBtn: "Invertir", wdTitle: "Retiro (mín. 500 ★)", wdPreview: "Estimado:", wdBtn: "Solicitar", wdPh: "Billetera / Pay ID", errMin: "Mín. 500 ★ y billetera.", errBal: "Saldo insuficiente.", errTg: "Abre en Telegram.", navHome: "Inicio", navTasks: "Tareas", navInvest: "Invertir", navWithdraw: "Retiro", st_pending: "Pendiente", st_done: "Hecho", st_paid: "Pagado", st_rejected: "Rechazado", copied: "Copiado", realTag: "REAL" },
-      zh: { hero: "星星、任务与快速提现", gHome: "充值或完成任务，支持提现 $6 至 $15+。", gTasks: "先打开链接并验证即可获得星星。", gInvest: "选择剩余名额的投资方案。", gWd: "支持 500 ★ 起提（可至 $15+ 及更高）。", theme: "应用主题", bal: "余额", customPh: "自定义星星（最低 100）", depBtn: "充值", dropTitle: "每日奖励", dropDesc: "领取 XP。", dropBtn: "领取", dropWait: "冷却中", vipNotice: "<strong>限时 VIP 特权（7 天）：</strong>极速提现 + 降低提现手续费（VIP 500 ★ = $6.40）。", vipTitle: "VIP 状态（7 天）", vipDesc: "提现 500 ★ = $6.40。", txTitle: "交易记录", txEmpty: "暂无交易。", tasksDesc: "打开后验证。", open: "打开", verify: "验证", done: "已完成", slots: "名额", investBtn: "投资", wdTitle: "提现（最低 500 ★）", wdPreview: "预计到账：", wdBtn: "申请提现", wdPh: "钱包 / Pay ID", errMin: "至少 500 ★ 且需填写钱包。", errBal: "余额不足。", errTg: "请在 Telegram 内打开。", navHome: "首页", navTasks: "任务", navInvest: "投资", navWithdraw: "提现", st_pending: "审核中", st_done: "已完成", st_paid: "已打款", st_rejected: "已拒绝", copied: "已复制", realTag: "真实" }
-    };
+    function setTheme(nextTheme) {
+      theme = nextTheme || "gold";
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem("brilliant_theme", theme);
+      document.querySelectorAll("#themeSwatches .swatch").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
+      drawWheel(wheelAngle);
+    }
 
-    const TASKS = [
-      { id: "tg_sponsor_1", label: "TG • Sponsor Channel", url: "https://t.me/telegram", reward: 5 },
-      { id: "yt_partner_1", label: "YT • Partner Video", url: "https://youtube.com", reward: 3 },
-      { id: "x_partner_1", label: "X • Partner Account", url: "https://x.com", reward: 3 },
-      { id: "fb_partner_1", label: "FB • Partner Page", url: "https://facebook.com", reward: 3 },
-      { id: "ig_partner_1", label: "IG • Partner Profile", url: "https://instagram.com", reward: 3 }
-    ];
-
-    let lang = localStorage.getItem("brilliant_lang") || "ar";
-    if (!I18N[lang]) lang = "ar";
-    let theme = localStorage.getItem("brilliant_theme") || "gold";
-    let adminFilter = "vip_pending";
-    let adminData = { vip_pending: [], regular_pending: [], vip_paid: [], regular_paid: [], vip_crypto_pending: [], banned_count: 0 };
-    let syntheticTicker = buildEndlessNames(1);
-    let wheelAngle = 0;
-    let wheelSpinning = false;
-    let wheelSpinsLeft = Number(localStorage.getItem("brilliant_wheel_spins") ?? 2);
-
-    let state = { is_admin: false, stars: 0, xp: 0, is_vip: false, streak_count: 0, daily_drop_ready: true, withdraw_rate_per_500: 6.0, promo_left: 100, invest_500_left: 50, invest_700_left: 20, completed_tasks: [], transactions: [], live_withdrawals: [], crypto_bep20: "-", binance_id: "-" };
-
-    function getUserId() { return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0); }
-    function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
-    function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ru[k] || k; }
-    function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3000); }
-    function setTheme(nextTheme) { theme = nextTheme || "gold"; document.body.setAttribute("data-theme", theme); try { localStorage.setItem("brilliant_theme", theme); } catch (_) {} document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme)); drawWheel(wheelAngle); }
     function setLang(nextLang) {
-      lang = I18N[nextLang] ? nextLang : "ru";
-      try { localStorage.setItem("brilliant_lang", lang); } catch (_) {}
+      lang = I18N[nextLang] ? nextLang : "ar";
+      localStorage.setItem("brilliant_lang", lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.getElementById("langCode").textContent = lang.toUpperCase();
       document.querySelectorAll(".lang-opt").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
       document.getElementById("langMenu").classList.remove("open");
-      document.getElementById("globeBtn").setAttribute("aria-expanded", "false");
       renderUI();
     }
 
@@ -512,232 +636,260 @@
       const step = (Math.PI * 2) / WHEEL_SLICES.length;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       WHEEL_SLICES.forEach((slice, i) => {
-        const start = angleRad + i * step;
-        const end = start + step;
+        const start = angleRad + i * step, end = start + step;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
         ctx.fillStyle = slice.color; ctx.fill();
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + step / 2);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right";
+        ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "right";
         ctx.fillText(slice.label, r - 12, 4); ctx.restore();
       });
     }
 
     function spinWheel() {
-      if (wheelSpinning) return;
-      if (wheelSpinsLeft <= 0) return showToast("انتهت محاولات عجلة الحظ لليوم");
+      if (wheelSpinning || wheelSpinsLeft <= 0) return;
       wheelSpinning = true;
+      const prevLv = getLevelInfo(state.xp).lv;
       const idx = Math.floor(Math.random() * WHEEL_SLICES.length);
       const step = (Math.PI * 2) / WHEEL_SLICES.length;
-      const targetAngle = wheelAngle + Math.PI * 8 + (WHEEL_SLICES.length - idx) * step;
-      const startAngle = wheelAngle;
-      const duration = 2200;
-      const t0 = performance.now();
+      const target = wheelAngle + Math.PI * 8 + (WHEEL_SLICES.length - idx) * step;
+      const start = wheelAngle, t0 = performance.now(), dur = 2000;
       function frame(now) {
-        const p = Math.min(1, (now - t0) / duration);
-        const ease = 1 - Math.pow(1 - p, 3);
-        wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+        const p = Math.min(1, (now - t0) / dur);
+        wheelAngle = start + (target - start) * (1 - Math.pow(1 - p, 3));
         drawWheel(wheelAngle);
         if (p < 1) requestAnimationFrame(frame);
         else {
           wheelSpinning = false;
           wheelSpinsLeft = Math.max(0, wheelSpinsLeft - 1);
-          try { localStorage.setItem("brilliant_wheel_spins", String(wheelSpinsLeft)); } catch (_) {}
           const prize = WHEEL_SLICES[idx];
-          state.xp = Number(state.xp || 0) + prize.xp;
-          document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
-          document.getElementById("wheelResult").textContent = `النتيجة: ${prize.label}`;
-          renderUI(); showToast(`ربحت ${prize.label}`);
+          state.xp += prize.xp;
+          document.getElementById("wheelResult").textContent = prize.label;
+          const nextLv = getLevelInfo(state.xp);
+          renderUI();
+          if (nextLv.lv > prevLv) showToast(t("levelUpToast").replace("{name}", nextLv.name));
+          else showToast(prize.label);
         }
       }
       requestAnimationFrame(frame);
     }
 
-    function extractRealWithdrawals() {
-      const real = [];
-      const sources = [...(state.live_withdrawals || []), ...(state.transactions || [])];
-      for (const item of sources) {
-        const isWd = item.type === "withdraw" || /withdraw|сحب|вывод/i.test(String(item.amount || "") + String(item.detail || ""));
-        if (!isWd) continue;
-        const rawName = item.username || item.user_label || item.wallet || "user";
-        const usd = item.usd ? `$${Number(item.usd).toFixed(2)}` : (String(item.amount || "").match(/\$\d+(\.\d+)?/)?.[0] || "");
-        real.push({ text: `${maskName(rawName)} ${usd ? "• " + usd : ""}`.trim(), real: true });
-      }
-      return real;
-    }
-
-    function renderTicker() {
-      const realItems = extractRealWithdrawals();
-      const merged = [];
-      let rIdx = 0;
-      for (let i = 0; i < syntheticTicker.length; i++) {
-        if (realItems.length && i % 2 === 0) {
-          merged.push(realItems[rIdx % realItems.length]);
-          rIdx++;
-        }
-        merged.push(syntheticTicker[i]);
-      }
-      while (rIdx < realItems.length) {
-        merged.unshift(realItems[rIdx]);
-        rIdx++;
-      }
-      const doubled = [...merged, ...merged];
-      document.getElementById("tickerTrack").innerHTML = doubled.map(it => {
-        const tag = it.real ? ` <span class="ticker-meta">[${t("realTag")}]</span>` : "";
-        return `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text}${tag}</div>`;
-      }).join("");
-    }
-
-    function scheduleVariableFakeDrops() {
-      setInterval(() => {
-        syntheticTicker.push(generateFakeEntry(Math.floor(Math.random() * 9)));
-        if (syntheticTicker.length > 24) syntheticTicker.shift();
-        renderTicker();
-      }, FAKE_STEP_MS);
-    }
-
     function switchTab(name) {
       if (name === "admin" && !state.is_admin) return;
       document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
-      const el = document.getElementById("tab-" + name);
-      if (el) el.classList.add("active");
+      document.getElementById("tab-" + name)?.classList.add("active");
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       if (name === "admin") loadAdminQueues();
     }
 
-    function updateWdPreview() { const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0))); const rate = Number(state.withdraw_rate_per_500 || 6.0); document.getElementById("wdPreviewVal").textContent = "$" + ((stars / 500) * rate).toFixed(2); }
-
-    function renderTx() {
-      const box = document.getElementById("txList");
-      const list = state.transactions || [];
-      if (!list.length) { box.innerHTML = `<div class="desc">${t("txEmpty")}</div>`; return; }
-      box.innerHTML = list.map(item => {
-        const st = item.status || "pending";
-        const cls = (st === "paid" || st === "done") ? "tx-done" : (st === "rejected" ? "tx-rejected" : "tx-pending");
-        return `<div class="tx-item"><div><div><strong>${item.amount}</strong></div><div class="tx-sub">${item.detail || ""}</div></div><div class="${cls}">${t("st_" + st) || st}</div></div>`;
-      }).join("");
+    function updateWdPreview() {
+      const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0)));
+      const usd = (stars / 500) * Number(state.withdraw_rate_per_500 || 6.0);
+      document.getElementById("wdPreviewVal").textContent = `$${usd.toFixed(2)} (${formatLocalCurrency(usd)})`;
     }
 
-    function renderTasks() {
-      document.getElementById("tasksList").innerHTML = TASKS.map(task => {
-        const done = (state.completed_tasks || []).includes(task.id);
-        return `<div class="tx-item"><div><div><strong>${task.label}</strong></div><div class="tx-sub">+${task.reward} ★</div></div><div style="display:flex;gap:6px;"><button class="btn-dark btn-sm" type="button" data-task-open="${task.id}" data-url="${task.url}">${t("open")}</button><button class="select-ui btn-sm" type="button" data-task-verify="${task.id}" ${done ? "disabled style='opacity:.5;'" : ""}>${done ? t("done") : t("verify")}</button></div></div>`;
-      }).join("");
-    }
-
-    function renderAdminList() {
-      const labels = { vip_pending: "👑 VIP Pending", regular_pending: "👤 Normal Pending", vip_paid: "👑 VIP Paid", regular_paid: "👤 Normal Paid", vip_crypto_pending: "💎 VIP Crypto Pending" };
-      document.getElementById("admListTitle").textContent = labels[adminFilter] || adminFilter;
-      const items = adminData[adminFilter] || [];
-      const box = document.getElementById("adminList");
-      if (!items.length) { box.innerHTML = `<div class="desc">Empty</div>`; return; }
-      if (adminFilter === "vip_crypto_pending") {
-        box.innerHTML = items.map(s => `<div class="tx-item"><div><div><strong>u:<code>${s.user_id}</code></strong></div><div class="tx-sub">Tx/Order ID: <code>${s.ref}</code></div></div><div style="display:flex;gap:4px;"><button class="btn-ok btn-sm" type="button" data-adm-act="vip_approve" data-wd="${s.id}">Approve</button><button class="btn-rej btn-sm" type="button" data-adm-act="vip_reject" data-wd="${s.id}">Reject</button></div></div>`).join("");
-        return;
-      }
-      const isPending = adminFilter.endsWith("_pending");
-      box.innerHTML = items.map(w => `<div class="tx-item"><div><div><strong>${w.stars} ★ ($${Number(w.usd).toFixed(2)})</strong> • u:<code>${w.user_id}</code></div><div class="tx-sub"><code>${w.wallet}</code></div></div>${isPending ? `<div style="display:flex;gap:4px;"><button class="btn-ok btn-sm" type="button" data-adm-act="pay" data-wd="${w.id}">Pay</button><button class="btn-rej btn-sm" type="button" data-adm-act="reject" data-wd="${w.id}">Reject</button><button class="btn-ban btn-sm" type="button" data-adm-act="ban" data-wd="${w.id}">Ban</button></div>` : `<span class="tx-done">Paid</span>`}</div>`).join("");
+    function renderLevelsTable() {
+      document.getElementById("levelsTableBody").innerHTML = LEVELS.map(l => `
+        <tr>
+          <td><strong>LV.${l.lv} ${l.name}</strong></td>
+          <td>${l.minXp}</td>
+          <td>${lang === "ar" ? l.perkAr : l.perkEn}</td>
+        </tr>
+      `).join("");
     }
 
     function renderUI() {
-      document.getElementById("langCode").textContent = lang.toUpperCase();
-      document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
-      document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
+      const fullName = `${profile.firstName || ""} ${profile.lastName || ""}`.trim() || "Guest";
+      const lv = getLevelInfo(state.xp);
+      const totalUsd = Number(state.fiat_usd || 0) + (Number(state.stars || 0) / 500) * Number(state.withdraw_rate_per_500 || 6.0);
+
+      document.getElementById("headerUserMini").textContent = profile.firstName || "Account";
+      document.getElementById("profileFullName").textContent = fullName;
+      document.getElementById("countryChip").textContent = profile.country;
+      document.getElementById("balance").textContent = state.stars;
+      document.getElementById("fiatBalance").textContent = formatLocalCurrency(totalUsd);
+      document.getElementById("xpBarFill").style.width = `${lv.pct}%`;
+      document.getElementById("wdXpBarFill").style.width = `${lv.pct}%`;
+      document.getElementById("levelChip").textContent = `LV.${lv.lv} ${lv.name}`;
+      document.getElementById("xpChip").textContent = `XP: ${state.xp}/${lv.maxXp}`;
+      document.getElementById("streakChip").textContent = `Streak: ${state.streak_count}d`;
+      document.getElementById("protectionChip").textContent = `🛡️ ${lv.protection}%`;
+      document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
+
+      document.getElementById("wdFileName").textContent = fullName;
+      document.getElementById("wdFileMeta").textContent = `LV.${lv.lv} ${lv.name} • ${state.xp}/${lv.maxXp} XP`;
+      document.getElementById("wdFileBalance").textContent = `${state.stars} ★`;
+      document.getElementById("wdFileFiat").textContent = formatLocalCurrency(totalUsd);
+      document.getElementById("btnOpenWithdrawForm").textContent = t("wdOpenForm");
+
       document.getElementById("heroTitle").textContent = t("hero");
       document.getElementById("guideHome").textContent = t("gHome");
       document.getElementById("guideTasks").textContent = t("gTasks");
       document.getElementById("guideInvest").textContent = t("gInvest");
       document.getElementById("guideWithdraw").textContent = t("gWd");
       document.getElementById("themeLbl").textContent = t("theme");
-      document.getElementById("homeBalanceLbl").textContent = t("bal");
-      document.getElementById("balance").textContent = state.stars;
-      document.getElementById("xpChip").textContent = "XP: " + state.xp;
-      document.getElementById("streakChip").textContent = "Streak: " + state.streak_count + "d";
-      document.getElementById("rateChip").textContent = "500 ★ = $" + Number(state.withdraw_rate_per_500).toFixed(2);
-      document.getElementById("wheelLeftChip").textContent = `Spins: ${wheelSpinsLeft}/2`;
-      document.getElementById("customDeposit").placeholder = t("customPh");
+      document.getElementById("btnConvertStars").textContent = t("convertBtn");
       document.getElementById("btnCustomDeposit").textContent = t("depBtn");
+      document.getElementById("wheelTitle").textContent = t("wheelTitle");
+      document.getElementById("wheelDesc").textContent = t("wheelDesc");
+      document.getElementById("btnSpinWheel").textContent = t("spinBtn");
+      if (!document.getElementById("wheelResult").textContent) document.getElementById("wheelResult").textContent = t("wheelIdle");
       document.getElementById("dropTitle").textContent = t("dropTitle");
       document.getElementById("dropDesc").textContent = t("dropDesc");
       const dropBtn = document.getElementById("btnDrop");
       dropBtn.textContent = state.daily_drop_ready ? t("dropBtn") : t("dropWait");
       dropBtn.disabled = !state.daily_drop_ready;
+
+      document.getElementById("vipBadgeTag").textContent = t("vipBadge");
       document.getElementById("vipNoticeBox").innerHTML = t("vipNotice");
       document.getElementById("vipTitle").textContent = t("vipTitle");
       document.getElementById("vipDesc").textContent = t("vipDesc");
-      document.getElementById("cryptoBepAddr").textContent = state.crypto_bep20;
-      document.getElementById("cryptoBinanceId").textContent = state.binance_id;
+      document.getElementById("payModeStars").textContent = t("payStars");
+      document.getElementById("starsHint").textContent = t("starsHint");
+      document.getElementById("btnVipStars").textContent = t("btnVipStars");
+      document.getElementById("btnVipCrypto").textContent = t("btnVipCrypto");
+      document.getElementById("cryptoBepAddr").textContent = (state.crypto_bep20 || "").trim() || "Railway ENV";
+      document.getElementById("cryptoBinanceId").textContent = (state.binance_id || "").trim() || "Railway ENV";
+      document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
+      document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
+
       document.getElementById("txTitle").textContent = t("txTitle");
+      document.getElementById("txList").innerHTML = (state.transactions || []).length
+        ? state.transactions.map(x => `<div class="tx-item"><div><strong>${x.amount}</strong><div class="tx-sub">${x.detail || ""}</div></div><div class="tx-done">${t("st_" + (x.status || "done")) || x.status}</div></div>`).join("")
+        : `<div class="desc">${t("txEmpty")}</div>`;
+
+      document.getElementById("tasksTitle").textContent = t("tasksTitle");
       document.getElementById("tasksDesc").textContent = t("tasksDesc");
-      document.getElementById("slots300").textContent = t("slots") + ": " + state.promo_left + " / 100";
-      document.getElementById("slots500").textContent = t("slots") + ": " + state.invest_500_left + " / 50";
-      document.getElementById("slots700").textContent = t("slots") + ": " + state.invest_700_left + " / 20";
-      document.getElementById("btn300").textContent = t("investBtn") + " 300 ★";
-      document.getElementById("btn500").textContent = t("investBtn") + " 500 ★";
-      document.getElementById("btn700").textContent = t("investBtn") + " 700 ★";
+      document.getElementById("tasksList").innerHTML = TASKS.map(task => {
+        const done = (state.completed_tasks || []).includes(task.id);
+        return `<div class="tx-item"><div><strong>${task.label}</strong><div class="tx-sub">+${task.reward} ★</div></div><div style="display:flex;gap:6px;"><button class="btn-dark btn-sm" type="button" data-task-open="${task.id}" data-url="${task.url}">${t("open")}</button><button class="btn-gold btn-sm" style="width:auto;" type="button" data-task-verify="${task.id}" ${done ? "disabled" : ""}>${done ? t("done") : t("verify")}</button></div></div>`;
+      }).join("");
+
+      document.getElementById("investTitle").textContent = t("investTitle");
+      document.getElementById("slots300").textContent = `${t("slots")}: ${state.promo_left} / 100`;
+      document.getElementById("slots500").textContent = `${t("slots")}: ${state.invest_500_left} / 50`;
+      document.getElementById("slots700").textContent = `${t("slots")}: ${state.invest_700_left} / 20`;
+      document.getElementById("btn300").textContent = `${t("investBtn")} 300 ★`;
+      document.getElementById("btn500").textContent = `${t("investBtn")} 500 ★`;
+      document.getElementById("btn700").textContent = `${t("investBtn")} 700 ★`;
+      document.getElementById("benefitsTitle").textContent = t("benefitsTitle");
+      document.getElementById("benefitsDesc").textContent = t("benefitsDesc");
+      document.getElementById("thLevel").textContent = t("thLevel");
+      document.getElementById("thXp").textContent = t("thXp");
+      document.getElementById("thPerk").textContent = t("thPerk");
+
       document.getElementById("wdTitle").textContent = t("wdTitle");
       document.getElementById("wdPreviewLbl").textContent = t("wdPreview");
       document.getElementById("wdWallet").placeholder = t("wdPh");
       document.getElementById("wdBtn").textContent = t("wdBtn");
+
       document.getElementById("navHome").textContent = t("navHome");
       document.getElementById("navTasks").textContent = t("navTasks");
       document.getElementById("navInvest").textContent = t("navInvest");
       document.getElementById("navWithdraw").textContent = t("navWithdraw");
-      updateWdPreview(); renderTx(); renderTasks(); renderTicker(); drawWheel(wheelAngle);
+
+      document.getElementById("authTitle").textContent = t("authTitle");
+      document.getElementById("authFirstName").placeholder = t("fnPh");
+      document.getElementById("authLastName").placeholder = t("lnPh");
+      document.getElementById("authPassword").placeholder = t("pwPh");
+      document.getElementById("btnSaveAuth").textContent = t("saveAuth");
+
+      renderLevelsTable();
+      updateWdPreview();
+      renderTicker();
+      drawWheel(wheelAngle);
     }
 
-    async function syncState() {
-      const uid = getUserId();
-      try {
-        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`, { headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {} });
-        if (!res.ok) { if (res.status === 401) showToast("Auth error: open inside Telegram"); return; }
-        const data = await res.json();
-        state = Object.assign({}, state, data);
-        renderUI();
-        if (state.is_admin) loadAdminQueues();
-      } catch (_) {}
+    function openAuthModal() {
+      document.getElementById("authFirstName").value = profile.firstName || "";
+      document.getElementById("authLastName").value = profile.lastName || "";
+      document.getElementById("authPassword").value = profile.password || "";
+      document.getElementById("authCountry").value = profile.country || "EG";
+      document.getElementById("authModal").classList.add("open");
     }
 
-    async function loadAdminQueues() {
-      if (!state.is_admin) return;
-      try {
-        const res = await fetch(`${API_BASE}/api/admin/queues`, { headers: apiHeaders() });
-        if (!res.ok) return;
-        adminData = await res.json();
-        const pCnt = (adminData.vip_pending?.length || 0) + (adminData.regular_pending?.length || 0);
-        const dCnt = (adminData.vip_paid?.length || 0) + (adminData.regular_paid?.length || 0);
-        document.getElementById("admStats").textContent = `Pending: ${pCnt} • Paid: ${dCnt}`;
-        document.getElementById("admBanned").textContent = `Banned: ${adminData.banned_count || 0}`;
-        renderAdminList();
-      } catch (_) {}
-    }
+    document.getElementById("btnOpenAuth").addEventListener("click", openAuthModal);
+    document.getElementById("btnSaveAuth").addEventListener("click", () => {
+      const fn = document.getElementById("authFirstName").value.trim();
+      const ln = document.getElementById("authLastName").value.trim();
+      const pw = document.getElementById("authPassword").value.trim();
+      const country = document.getElementById("authCountry").value;
+      if (!fn || !ln || pw.length < 4) return showToast("أدخل الاسم واللقب وكلمة السر");
+      profile = { firstName: fn, lastName: ln, password: pw, country };
+      localStorage.setItem("brilliant_profile", JSON.stringify(profile));
+      document.getElementById("authModal").classList.remove("open");
+      renderUI();
+    });
 
-    async function adminAction(wdId, action) {
-      const res = await fetch(`${API_BASE}/api/admin/action`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ wd_id: wdId, action }) });
-      if (!res.ok) return showToast("Action failed");
-      showToast(action.toUpperCase());
-      await loadAdminQueues();
-    }
+    document.getElementById("btnConvertStars").addEventListener("click", () => {
+      const amount = Math.floor(Number(document.getElementById("convertStarsInput").value || 0));
+      if (amount < 100 || amount > state.stars) return showToast(t("errBal"));
+      state.stars -= amount;
+      state.fiat_usd = Number(state.fiat_usd || 0) + (amount / 500) * Number(state.withdraw_rate_per_500 || 6.0);
+      renderUI();
+    });
+
+    document.getElementById("btnFloatingWheel").addEventListener("click", () => {
+      switchTab("home");
+      document.getElementById("wheelSectionCard")?.scrollIntoView({ behavior: "smooth" });
+      spinWheel();
+    });
+    document.getElementById("btnSpinWheel").addEventListener("click", spinWheel);
+    document.getElementById("btnOpenWithdrawForm").addEventListener("click", () => {
+      document.getElementById("withdrawFormCard")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("globeBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("langMenu").classList.toggle("open");
+    });
+    document.querySelectorAll(".lang-opt").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+    document.addEventListener("click", () => document.getElementById("langMenu").classList.remove("open"));
+    document.querySelectorAll("#themeSwatches .swatch").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.theme)));
+    document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    document.getElementById("payModeStars").addEventListener("click", () => {
+      document.getElementById("vipStarsBox").style.display = "block";
+      document.getElementById("vipCryptoBox").style.display = "none";
+    });
+    document.getElementById("payModeCrypto").addEventListener("click", () => {
+      document.getElementById("vipStarsBox").style.display = "none";
+      document.getElementById("vipCryptoBox").style.display = "block";
+    });
+    document.querySelectorAll("button[data-copy]").forEach(btn => btn.addEventListener("click", () => {
+      const val = (document.getElementById(btn.dataset.copy)?.textContent || "").trim();
+      if (!val || val === "-" || val === "Railway ENV") return showToast("Railway ENV");
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast(t("copied"));
+    }));
+
+    document.getElementById("btnVipStars").addEventListener("click", async () => {
+      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
+      const res = await fetch(`${API_BASE}/api/vip/invoice`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: VIP_STARS_PRICE }) });
+      const data = await res.json().catch(() => ({}));
+      if (data.invoice_link && tg?.openInvoice) tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") await syncState(); });
+    });
+
+    document.getElementById("btnVipCrypto").addEventListener("click", async () => {
+      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
+      const token = document.getElementById("vipTxRefInput").value.trim();
+      if (token.length < 5) return showToast("Tx / Order ID");
+      const res = await fetch(`${API_BASE}/api/vip/activate`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, purchase_token: token, channel: "crypto" }) });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { state = Object.assign({}, state, data); renderUI(); }
+    });
 
     async function deposit(stars) {
-      const amount = Math.floor(Number(stars || 0)); if (amount < 100) return showToast(t("customPh"));
+      const amount = Math.floor(Number(stars || 0)); if (amount < 100) return;
       const uid = getUserId(); if (!uid) return showToast(t("errTg"));
       const res = await fetch(`${API_BASE}/api/invoice`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars: amount }) });
-      const data = await res.json(); if (!data.invoice_link || !tg || !tg.openInvoice) return showToast("Invoice error");
-      tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") { await syncState(); showToast(t("st_done")); } });
+      const data = await res.json().catch(() => ({}));
+      if (data.invoice_link && tg?.openInvoice) tg.openInvoice(data.invoice_link, async (st) => { if (st === "paid") await syncState(); });
     }
+    document.querySelectorAll("button[data-dep]").forEach(b => b.addEventListener("click", () => deposit(b.dataset.dep)));
+    document.getElementById("btnCustomDeposit").addEventListener("click", () => deposit(document.getElementById("customDeposit").value));
+    document.getElementById("wdStars").addEventListener("input", updateWdPreview);
 
-    async function activateVip(channel, token) {
-      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
-      if (!token || token.length < 5) return showToast("أدخل Transaction ID أو Order ID صحيح");
-      const res = await fetch(`${API_BASE}/api/vip/activate`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, purchase_token: token, channel }) });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.error === "duplicate_ref" ? "هذا ID مستعمل من قبل" : (data.error || "VIP error"));
-      state = Object.assign({}, state, data);
-      renderUI();
-      showToast(channel === "crypto" ? "تم الإرسال للمراجعة" : "VIP 7d");
-    }
-
-    async function submitWithdraw() {
+    document.getElementById("wdBtn").addEventListener("click", async () => {
       const errEl = document.getElementById("wdError"); errEl.style.display = "none";
       const stars = Math.floor(Number(document.getElementById("wdStars").value || 0));
       const method = document.getElementById("wdMethod").value;
@@ -746,66 +898,30 @@
       if (Number(state.stars) < stars) { errEl.textContent = t("errBal"); errEl.style.display = "block"; return; }
       const uid = getUserId(); if (!uid) { errEl.textContent = t("errTg"); errEl.style.display = "block"; return; }
       const res = await fetch(`${API_BASE}/api/withdraw`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, stars, method, wallet, lang }) });
-      const data = await res.json(); if (!res.ok) { errEl.textContent = data.error || "Error"; errEl.style.display = "block"; return; }
-      await syncState(); showToast(t("st_pending")); switchTab("home");
+      if (res.ok) { await syncState(); switchTab("home"); }
+    });
+
+    async function loadAdminQueues() {
+      if (!state.is_admin) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/queues`, { headers: apiHeaders() });
+        if (res.ok) adminData = await res.json();
+      } catch (_) {}
     }
 
-    document.getElementById("globeBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const menu = document.getElementById("langMenu");
-      const open = menu.classList.toggle("open");
-      document.getElementById("globeBtn").setAttribute("aria-expanded", String(open));
-    });
-    document.querySelectorAll(".lang-opt").forEach(btn => btn.addEventListener("click", () => setLang(btn.dataset.lang)));
-    document.addEventListener("click", () => {
-      document.getElementById("langMenu").classList.remove("open");
-      document.getElementById("globeBtn").setAttribute("aria-expanded", "false");
-    });
+    async function syncState() {
+      const uid = getUserId();
+      try {
+        const res = await fetch(`${API_BASE}/api/balance?user_id=${uid}`, { headers: tg?.initData ? { "X-Telegram-Init-Data": tg.initData } : {} });
+        if (res.ok) { const data = await res.json(); state = Object.assign({}, state, data); renderUI(); }
+      } catch (_) {}
+    }
 
-    document.querySelectorAll("#themeSwatches .swatch").forEach(btn => btn.addEventListener("click", () => setTheme(btn.dataset.theme)));
-    document.querySelectorAll("nav button").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    document.querySelectorAll("button[data-dep]").forEach(btn => btn.addEventListener("click", () => deposit(btn.dataset.dep)));
-    document.getElementById("btnCustomDeposit").addEventListener("click", () => deposit(document.getElementById("customDeposit").value));
-    document.getElementById("btnSpinWheel").addEventListener("click", spinWheel);
-    document.getElementById("btnDrop").addEventListener("click", async () => {
-      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
-      const res = await fetch(`${API_BASE}/api/daily-drop`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid }) });
-      const data = await res.json(); if (!res.ok) return showToast(t("dropWait"));
-      state = Object.assign({}, state, data); renderUI(); showToast("+" + data.xp_reward + " XP");
-    });
-    document.getElementById("payModePlay").addEventListener("click", () => { document.getElementById("vipPlayBox").style.display = "block"; document.getElementById("vipCryptoBox").style.display = "none"; });
-    document.getElementById("payModeCrypto").addEventListener("click", () => { document.getElementById("vipPlayBox").style.display = "none"; document.getElementById("vipCryptoBox").style.display = "block"; });
-    document.querySelectorAll("button[data-copy]").forEach(btn => btn.addEventListener("click", () => { navigator.clipboard?.writeText(document.getElementById(btn.dataset.copy).textContent).catch(() => {}); showToast(t("copied")); }));
-    document.getElementById("btnVipPlay").addEventListener("click", () => activateVip("google_play", document.getElementById("vipTokenInput").value.trim()));
-    document.getElementById("btnVipCrypto").addEventListener("click", () => activateVip("crypto", document.getElementById("vipTxRefInput").value.trim()));
-    document.querySelectorAll("button[data-plan]").forEach(btn => btn.addEventListener("click", async () => {
-      const uid = getUserId(); if (!uid) return showToast(t("errTg"));
-      const res = await fetch(`${API_BASE}/api/invest`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, plan: btn.dataset.plan }) });
-      const data = await res.json(); if (!res.ok) return showToast(data.error || t("errBal"));
-      state = Object.assign({}, state, data); renderUI(); showToast("+" + data.reward + " ★");
-    }));
-    document.getElementById("wdStars").addEventListener("input", updateWdPreview);
-    document.getElementById("wdBtn").addEventListener("click", submitWithdraw);
-    document.getElementById("tasksList").addEventListener("click", async (e) => {
-      const openBtn = e.target.closest("button[data-task-open]");
-      if (openBtn) {
-        const uid = getUserId(); if (uid) fetch(`${API_BASE}/api/task/start`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, task_id: openBtn.dataset.taskOpen }) }).catch(() => {});
-        const url = openBtn.dataset.url; if (url.includes("t.me/") && tg?.openTelegramLink) tg.openTelegramLink(url); else if (tg?.openLink) tg.openLink(url); else window.open(url, "_blank");
-        return;
-      }
-      const verBtn = e.target.closest("button[data-task-verify]");
-      if (verBtn) {
-        const uid = getUserId(); if (!uid) return showToast(t("errTg"));
-        const res = await fetch(`${API_BASE}/api/tasks/verify`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, task_id: verBtn.dataset.taskVerify }) });
-        const data = await res.json(); if (!res.ok) return showToast(data.error || "Verify error");
-        state = Object.assign({}, state, data); renderUI(); showToast("+" + data.reward + " ★");
-      }
-    });
-    document.querySelectorAll("button[data-adm-filter]").forEach(btn => btn.addEventListener("click", () => { adminFilter = btn.dataset.admFilter; renderAdminList(); }));
-    document.getElementById("btnRefreshAdmin").addEventListener("click", loadAdminQueues);
-    document.getElementById("adminList").addEventListener("click", (e) => { const btn = e.target.closest("button[data-adm-act]"); if (btn) adminAction(btn.dataset.wd, btn.dataset.admAct); });
-
-    setTheme(theme); setLang(lang); renderTicker(); scheduleVariableFakeDrops(); drawWheel(wheelAngle); syncState();
+    setTheme(theme);
+    setLang(lang);
+    setInterval(renderTicker, 10000);
+    syncState();
+    if (!profile.firstName) openAuthModal();
   </script>
 </body>
 </html>
