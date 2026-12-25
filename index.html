@@ -80,7 +80,8 @@
     nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; background: #0e131d; border-top: 1px solid var(--border); z-index: 25; }
     nav button { flex: 1; background: transparent; color: var(--muted); border: none; padding: 10px 4px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     nav button.active { color: var(--gold); }
-    #navAdmin { display: flex; }
+    #navAdmin { display: none; }
+    #navAdmin.visible { display: flex; }
   </style>
 </head>
 <body data-theme="gold">
@@ -277,17 +278,12 @@
     function renderTicker() { const doubled = [...TICKER_ITEMS, ...TICKER_ITEMS]; document.getElementById("tickerTrack").innerHTML = doubled.map(txt => `<div class="ticker-pill"><span class="ticker-ok">●</span> ${txt}</div>`).join(""); }
 
     function switchTab(name) {
+      if (name === "admin" && !state.is_admin) return;
       document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
       const el = document.getElementById("tab-" + name);
       if (el) el.classList.add("active");
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      if (name === "admin") {
-        if (state.is_admin) {
-          loadAdminQueues();
-        } else {
-          document.getElementById("adminList").innerHTML = `<div class="desc">لا توجد سحوبات حالياً أو لم يتم تأكيد صلاحية الأدمن بعد (افتح من داخل تيليغرام وتأكد من ADMIN_IDS).</div>`;
-        }
-      }
+      if (name === "admin") loadAdminQueues();
     }
 
     function updateWdPreview() { const stars = Math.max(0, Math.floor(Number(document.getElementById("wdStars").value || 0))); const rate = Number(state.withdraw_rate_per_500 || 6.0); document.getElementById("wdPreviewVal").textContent = "$" + ((stars / 500) * rate).toFixed(2); }
@@ -327,6 +323,7 @@
     function renderUI() {
       document.getElementById("langSelect").value = lang;
       document.getElementById("vipPill").classList.toggle("active", Boolean(state.is_vip));
+      document.getElementById("navAdmin").classList.toggle("visible", Boolean(state.is_admin));
       document.getElementById("heroTitle").textContent = t("hero");
       document.getElementById("themeLbl").textContent = t("theme");
       document.getElementById("homeBalanceLbl").textContent = t("bal");
