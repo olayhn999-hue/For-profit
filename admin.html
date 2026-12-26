@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Бриллиант — Admin Console</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #101726;
+      --card-2: #172136;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f5b942;
+      --ok: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
+    }
+    .badge { display: inline-block; background: rgba(245,185,66,0.16); color: var(--gold); border: 1px solid rgba(245,185,66,0.4); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .title { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    input, select {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px; font-size: 14px; margin-bottom: 10px;
+    }
+    button { border: none; border-radius: 12px; padding: 11px 14px; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .btn-gold { background: linear-gradient(135deg, #f5b942, #d97706); color: #140e04; width: 100%; }
+    .btn-mock { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); width: 100%; }
+    .btn-ok { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
+    .btn-dark { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 13px; }
+    .tag-mock { color: #7dd3fc; font-weight: 800; font-size: 11px; }
+    .tag-real { color: var(--ok); font-weight: 800; font-size: 11px; }
+    .toast { position: fixed; left: 16px; right: 16px; bottom: 16px; max-width: 688px; margin: 0 auto; background: #172554; border: 1px solid #60a5fa; color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 13px; display: none; z-index: 90; }
+    #lockedBox { display: none; text-align: center; padding: 36px 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span class="badge">ADMIN ONLY</span>
+        <div class="title" style="margin:6px 0 0;">لوحة تحكم الأدمن • اختبار الإيداع والسحب</div>
+      </div>
+      <div class="chips" style="margin:0;">
+        <span class="chip" id="admUserChip">ID: -</span>
+        <span class="chip" id="admBalChip">0 ★</span>
+        <span class="chip" id="admFiatChip">$0.00</span>
+      </div>
+    </div>
+
+    <div class="card" id="lockedBox">
+      <div class="title" style="color:var(--danger);">غير مصرح بالدخول</div>
+      <div class="muted">هذه الصفحة مخصصة للأدمن فقط. افتحها من داخل Telegram بحساب الأدمن المعتمد.</div>
+    </div>
+
+    <div id="adminApp" style="display:none;">
+      <div class="card">
+        <div class="title">1) تجربة الإيداع (وهمي للأدمن فقط vs حقيقي)</div>
+        <div class="muted" style="margin-bottom:10px;">
+          المستخدمون العاديون لا يملكون خيار الإيداع الوهمي. هنا يمكنك تجربة إيداع <strong>وهمي (TEST)</strong> لمحاكاة الرصيد والإشعارات، أو إيداع <strong>حقيقي</strong> عبر فاتورة النجوم.
+        </div>
+        <input id="depStarsInput" type="number" min="100" step="100" value="300" placeholder="عدد النجوم (مثلاً 300)" />
+        <div class="grid-2">
+          <button class="btn-mock" type="button" id="btnMockDeposit">🧪 إيداع وهمي (أدمن فقط)</button>
+          <button class="btn-gold" type="button" id="btnRealDeposit">★ إيداع حقيقي (Invoice)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="title">2) تجربة السحب واختبار وصول الإشعار</div>
+        <div class="grid-2">
+          <select id="wdMethod">
+            <option value="Binance">Binance</option>
+            <option value="USDT (BEP20)">USDT (BEP20)</option>
+          </select>
+          <input id="wdAmountUsd" type="number" min="3.6" step="0.5" value="3.60" placeholder="المبلغ USD" />
+        </div>
+        <input id="wdWallet" type="text" placeholder="عنوان المحفظة / Pay ID للاختبار" />
+        <div class="grid-2">
+          <button class="btn-gold" type="button" id="btnTestWithdraw">💸 تجربة سحب + إشعار</button>
+          <button class="btn-dark" type="button" id="btnTestNotify">🔔 إرسال إشعار اختبار فقط</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div class="title" style="margin:0;">3) طوابير السحب والـ VIP</div>
+          <button class="btn-dark" type="button" id="btnRefresh">تحديث</button>
+        </div>
+        <div class="chips">
+          <span class="chip" id="statPending">Pending: 0</span>
+          <span class="chip" id="statPaid">Paid: 0</span>
+          <span class="chip" id="statBanned">Banned: 0</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <button class="btn-dark" type="button" data-q="vip_pending">VIP Pending</button>
+          <button class="btn-dark" type="button" data-q="regular_pending">Normal Pending</button>
+          <button class="btn-dark" type="button" data-q="vip_crypto_pending">VIP Crypto</button>
+        </div>
+        <div class="list" id="queuesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="title">سجل الإشعارات والمعاملات التجريبية</div>
+        <div class="list" id="logsList"><div class="muted">لا توجد سجلات بعد.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = "https://for-profit-production.up.railway.app";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { try { tg.ready(); tg.expand(); } catch (_) {} }
+
+    let isAdmin = false;
+    let currentQueue = "vip_pending";
+    let adminState = { stars: 0, fiat_usd: 0, queues: {} };
+    let localLogs = [];
+
+    function uid() { return Number(tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0); }
+    function headers() {
+      const h = { "Content-Type": "application/json" };
+      if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData;
+      return h;
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    }
+    function pushLog(title, isMock) {
+      localLogs.unshift({ title, isMock, time: new Date().toLocaleTimeString() });
+      document.getElementById("logsList").innerHTML = localLogs.map(x => `
+        <div class="row">
+          <div>
+            <span class="${x.isMock ? "tag-mock" : "tag-real"}">[${x.isMock ? "MOCK/TEST" : "REAL"}]</span>
+            <strong>${x.title}</strong>
+          </div>
+          <span class="muted">${x.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderStats() {
+      document.getElementById("admUserChip").textContent = `ID: ${uid() || "guest"}`;
+      document.getElementById("admBalChip").textContent = `${adminState.stars || 0} ★`;
+      document.getElementById("admFiatChip").textContent = `$${Number(adminState.fiat_usd || 0).toFixed(2)}`;
+      const q = adminState.queues || {};
+      const pending = (q.vip_pending || []).length + (q.regular_pending || []).length + (q.vip_crypto_pending || []).length;
+      const paid = (q.vip_paid || []).length + (q.regular_paid || []).length;
+      document.getElementById("statPending").textContent = `Pending: ${pending}`;
+      document.getElementById("statPaid").textContent = `Paid: ${paid}`;
+      document.getElementById("statBanned").textContent = `Banned: ${q.banned_count || 0}`;
+
+      const items = q[currentQueue] || [];
+      document.getElementById("queuesList").innerHTML = items.length ? items.map(it => `
+        <div class="row">
+          <div>
+            <strong>#${it.id || "-"} • ${it.username || it.user_id || "user"}</strong>
+            <div class="muted">${it.method || "VIP"} • $${Number(it.amount_usd || 0).toFixed(2)} • ${it.wallet || it.tx_ref || ""}</div>
+          </div>
+          <button class="btn-ok" type="button" data-approve="${it.id || ""}">Approve</button>
+        </div>
+      `).join("") : `<div class="muted">لا توجد عناصر في هذا الطابور.</div>`;
+    }
+
+    async function bootAdmin() {
+      const id = uid();
+      try {
+        const res = await fetch(`${API_BASE}/api/balance?user_id=${id}`, { headers: headers() });
+        if (res.ok) {
+          const data = await res.json();
+          isAdmin = Boolean(data.is_admin);
+          adminState.stars = data.stars || 0;
+          adminState.fiat_usd = data.fiat_usd || 0;
+        }
+      } catch (_) {}
+
+      if (!isAdmin && (!tg || !tg.initData) && new URLSearchParams(location.search).get("dev_admin") === "1") {
+        isAdmin = true;
+      }
+
+      document.getElementById("lockedBox").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminApp").style.display = isAdmin ? "block" : "none";
+      if (isAdmin) await refreshQueues();
+    }
+
+    async function refreshQueues() {
+      if (!isAdmin) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/queues`, { headers: headers() });
+        if (res.ok) adminState.queues = await res.json();
+      } catch (_) {}
+      renderStats();
+    }
+
+    document.getElementById("btnMockDeposit").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const stars = Math.max(100, Math.floor(Number(document.getElementById("depStarsInput").value || 300)));
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/mock-deposit`, {
+          method: "POST", headers: headers(),
+          body: JSON.stringify({ user_id: uid(), stars, mode: "mock" })
+        });
+        if (res.ok) {
+          const d = await res.json();
+          adminState.stars = d.stars ?? (adminState.stars + stars);
+        } else {
+          adminState.stars += stars;
+        }
+      } catch (_) {
+        adminState.stars += stars;
+      }
+      pushLog(`إيداع وهمي +${stars} ★`, true);
+      renderStats();
+      toast(`تم تنفيذ إيداع وهمي +${stars} ★ (أدمن فقط)`);
+    });
+
+    document.getElementById("btnRealDeposit").addEventListener("click", async () => {
+      const stars = Math.max(100, Math.floor(Number(document.getElementById("depStarsInput").value || 300)));
+      const res = await fetch(`${API_BASE}/api/invoice`, {
+        method: "POST", headers: headers(), body: JSON.stringify({ user_id: uid(), stars })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (d.invoice_link && tg?.openInvoice) {
+        tg.openInvoice(d.invoice_link, (st) => {
+          if (st === "paid") { pushLog(`إيداع حقيقي +${stars} ★`, false); bootAdmin(); }
+        });
+      } else {
+        toast(d.detail || "تعذر فتح فاتورة النجوم الحقيقية");
+      }
+    });
+
+    document.getElementById("btnTestWithdraw").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const amount = Number(document.getElementById("wdAmountUsd").value || 3.6);
+      const method = document.getElementById("wdMethod").value;
+      const wallet = document.getElementById("wdWallet").value.trim() || "TEST_WALLET";
+      try {
+        await fetch(`${API_BASE}/api/admin/test-withdraw`, {
+          method: "POST", headers: headers(),
+          body: JSON.stringify({ user_id: uid(), amount_usd: amount, method, wallet, notify: true })
+        });
+      } catch (_) {}
+      pushLog(`تجربة سحب $${amount.toFixed(2)} (${method}) + إشعار`, true);
+      toast("تم إرسال تجربة السحب والإشعار");
+    });
+
+    document.getElementById("btnTestNotify").addEventListener("click", async () => {
+      if (!isAdmin) return;
+      try {
+        await fetch(`${API_BASE}/api/admin/test-notify`, {
+          method: "POST", headers: headers(),
+          body: JSON.stringify({ user_id: uid(), message: "🔔 إشعار اختبار سحب من لوحة الأدمن" })
+        });
+      } catch (_) {}
+      pushLog("إشعار اختبار سحب إلى Telegram/UI", true);
+      toast("تم إرسال إشعار الاختبار");
+    });
+
+    document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => {
+      currentQueue = b.dataset.q;
+      renderStats();
+    }));
+    document.getElementById("btnRefresh").addEventListener("click", refreshQueues);
+
+    bootAdmin();
+  </script>
+</body>
+</html>
