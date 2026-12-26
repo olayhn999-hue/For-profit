@@ -146,6 +146,11 @@
     .lock-banner { background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fecaca; border-radius: 12px; padding: 11px 12px; font-size: 12.5px; margin-bottom: 12px; }
     .step-ok-banner { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.45); color: #bbf7d0; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 12px; }
 
+    .task-section-title { font-size: 13px; font-weight: 800; color: var(--gold); margin: 6px 0 8px; }
+    .task-prog { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .game-arena { position: relative; height: 220px; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 10px 0; }
+    .game-target { position: absolute; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--gold); background: var(--brand-grad); color: var(--gold-text); font-size: 24px; font-weight: 900; cursor: pointer; display: grid; place-items: center; }
+
     .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 70; background: rgba(5, 8, 15, 0.85); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; background: var(--card); border: 1px solid var(--gold); border-radius: 20px; padding: 18px; }
@@ -303,7 +308,7 @@
         <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=70" alt="Tasks Banner" />
         <div class="tab-overlay">
           <div class="title" id="tasksTitle" style="margin:0;">المهام</div>
-          <div class="guide-note" id="guideTasks">افتح المهمة ثم اضغط تحقق لاستلام النجوم.</div>
+          <div class="guide-note" id="guideTasks">أكمل مهام XP أو مهام النجوم القابلة للسحب.</div>
         </div>
       </div>
       <div class="card">
@@ -390,7 +395,7 @@
           <div class="chip" id="wdStarsChip">Stars: 0 ★</div>
           <div class="chip" id="wdConvertedChip">Balance: $0.00</div>
         </div>
-        <button class="btn-gold" type="button" id="btnOpenWithdrawForm">دخول إلى خانة السحب</button>
+        <button class="btn-gold" type="button" id="btnOpenWithdrawForm">الانتقال للتحويل ثم السحب</button>
       </div>
 
       <div class="card step-card" id="stepConvertCard">
@@ -487,6 +492,21 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal-card">
+      <div class="badge">MINI GAME • 50 XP</div>
+      <h3 class="title" style="margin:0;">اجمع 50 نقطة</h3>
+      <div class="row-between" style="margin-top:8px;">
+        <span class="chip" id="gameScoreChip">Score: 0 / 50</span>
+        <span class="chip" id="gameTimeChip">Time: 30s</span>
+      </div>
+      <div class="game-arena" id="gameArena">
+        <button class="game-target" type="button" id="gameTarget">💎</button>
+      </div>
+      <button class="btn-dark" style="width:100%;" type="button" id="btnCloseGame">إغلاق</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <nav>
@@ -499,6 +519,7 @@
 
   <script>
     const API_BASE = "https://for-profit-production.up.railway.app";
+    const BOT_USERNAME = "YOUR_BOT_USERNAME";
     const VIP_STARS_PRICE = 100;
     const FAKE_STEP_MS = 78000;
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -577,10 +598,26 @@
       { label: "+300 XP", xp: 300, color: "#2563eb" }
     ];
 
+    const TASKS_XP = [
+      { id: "game_50_score", kind: "xp", type: "game", target: 50, rewardStars: 0, rewardXp: 50, label: "لعبة الماس (50 Score)", sub: "حقق 50 نقطة داخل اللعبة" },
+      { id: "streak_3_days", kind: "xp", type: "streak", target: 3, rewardStars: 0, rewardXp: 50, label: "سلسلة 3 أيام", sub: "سجّل دخول 3 أيام متتالية" },
+      { id: "invite_1_friend", kind: "xp", type: "referral", target: 1, rewardStars: 0, rewardXp: 50, label: "دعوة صديق واحد", sub: "ادعُ صديقاً واحداً عبر رابطك" },
+      { id: "first_deposit_100", kind: "xp", type: "deposit", target: 100, rewardStars: 0, rewardXp: 50, label: "أول شحن 100 ★", sub: "اشحن أول 100 نجمة" },
+      { id: "ads_10", kind: "xp", type: "ads", target: 10, rewardStars: 0, rewardXp: 50, label: "مشاهدة 10 إعلانات", sub: "أكمل 10 إعلانات" }
+    ];
+
+    const TASKS_STARS = [
+      { id: "deposit_300_stars", kind: "stars", type: "deposit", target: 300, rewardStars: 5, rewardXp: 0, label: "شحن 300 ★", sub: "تُضاف 5 ★ إلى الرصيد القابل للسحب" },
+      { id: "ads_50", kind: "stars", type: "ads", target: 50, rewardStars: 5, rewardXp: 0, label: "مشاهدة 50 إعلان", sub: "تُضاف 5 ★ إلى الرصيد القابل للسحب" },
+      { id: "first_withdraw", kind: "stars", type: "withdraw", target: 1, rewardStars: 5, rewardXp: 0, label: "أول سحب ناجح", sub: "تُضاف 5 ★ إلى الرصيد القابل للسحب" }
+    ];
+
+    const ALL_TASKS = [...TASKS_XP, ...TASKS_STARS];
+
     const I18N = {
       ar: {
         hero: "نجوم، مهام، وسحوبات سريعة", gHome: "حوّل النجوم إلى عملة بلدك، واسحب بعد تسجيل الحساب.",
-        gTasks: "افتح المهمة ثم اضغط تحقق لاستلام النجوم.", gInvest: "الترقية بـ XP تمنحك حماية دائمة من الخسارة.",
+        gTasks: "أكمل مهام XP أو مهام النجوم القابلة للسحب.", gInvest: "الترقية بـ XP تمنحك حماية دائمة من الخسارة.",
         gWd: "أولاً حوّل النجوم إلى رصيد، ثم اسحب الرصيد من الخانة التالية.", theme: "ألوان التطبيق",
         personalInfo: "البيانات الشخصية", convertBtn: "تحويل إلى رصيد", depBtn: "إيداع",
         wheelTitle: "عجلة الحظ", wheelDesc: "دوّر العجلة لزيادة XP والترقية.", spinBtn: "🎡 تدوير العجلة",
@@ -590,7 +627,7 @@
         payStars: "★ النجوم", starsHint: "فاتورة تيليغرام مع دعم Google Play عند شراء النجوم.",
         btnVipStars: "شراء بالنجوم (100 ★)", btnVipCrypto: "إرسال Tx / Order ID",
         vipPaidToast: "تم تفعيل VIP بنجاح!", vipInvoiceErr: "تعذر فتح فاتورة النجوم، تحقق من السيرفر أو رصيدك.",
-        txTitle: "المعاملات", txEmpty: "لا توجد معاملات.", tasksTitle: "المهام", open: "فتح", verify: "تحقق", done: "مكتمل",
+        txTitle: "المعاملات", txEmpty: "لا توجد معاملات.", tasksTitle: "المهام", verify: "تحقق", done: "مكتمل",
         investTitle: "خطط الاستثمار", slots: "المقاعد المتبقية", investBtn: "استثمار",
         perk300: "سحب سريع + عجلة حظ + 5 مهام إضافية",
         perk500: "سحب سريع + تخفيض رسوم + قرعة + 3 عجلة حظ + 50 XP",
@@ -624,7 +661,7 @@
       },
       en: {
         hero: "Stars, tasks & fast payouts", gHome: "Convert stars to your currency and register before withdrawing.",
-        gTasks: "Open a task then tap verify to claim.", gInvest: "XP levels unlock permanent loss protection.",
+        gTasks: "Complete XP tasks or withdrawable Stars tasks.", gInvest: "XP levels unlock permanent loss protection.",
         gWd: "Step 1: convert stars to balance. Step 2: withdraw your balance.", theme: "App Theme",
         personalInfo: "Personal Info", convertBtn: "Convert to balance", depBtn: "Deposit",
         wheelTitle: "Lucky Wheel", wheelDesc: "Spin to gain XP and level up.", spinBtn: "🎡 Spin Wheel",
@@ -634,7 +671,7 @@
         payStars: "★ Stars", starsHint: "Telegram invoice with Google Play support when topping up Stars.",
         btnVipStars: "Buy with Stars (100 ★)", btnVipCrypto: "Submit Tx / Order ID",
         vipPaidToast: "VIP activated!", vipInvoiceErr: "Could not open Stars invoice. Check backend or Telegram client.",
-        txTitle: "Transactions", txEmpty: "No transactions.", tasksTitle: "Tasks", open: "Open", verify: "Verify", done: "Done",
+        txTitle: "Transactions", txEmpty: "No transactions.", tasksTitle: "Tasks", verify: "Verify", done: "Done",
         investTitle: "Invest Plans", slots: "Slots left", investBtn: "Invest",
         perk300: "Fast payout + wheel + 5 extra tasks",
         perk500: "Fast payout + lower fees + raffle + 3 wheels + 50 XP",
@@ -668,7 +705,7 @@
       },
       fr: {
         hero: "Étoiles et retraits rapides", gHome: "Convertissez vos étoiles et inscrivez-vous pour retirer.",
-        gTasks: "Ouvrez puis vérifiez.", gInvest: "Les niveaux XP offrent une protection permanente.",
+        gTasks: "Tâches XP et tâches Stars retirables.", gInvest: "Les niveaux XP offrent une protection permanente.",
         gWd: "Étape 1 : convertir en solde. Étape 2 : retirer le solde.", theme: "Thème",
         personalInfo: "Infos personnelles", convertBtn: "Convertir", depBtn: "Déposer",
         wheelTitle: "Roue chance", wheelDesc: "Gagnez des XP.", spinBtn: "🎡 Tourner",
@@ -678,7 +715,7 @@
         payStars: "★ Stars", starsHint: "Facture Telegram Stars (Google Play pris en charge).",
         btnVipStars: "Acheter (100 ★)", btnVipCrypto: "Envoyer ID",
         vipPaidToast: "VIP activé !", vipInvoiceErr: "Impossible d'ouvrir la facture Stars.",
-        txTitle: "Transactions", txEmpty: "Aucune.", tasksTitle: "Tâches", open: "Ouvrir", verify: "Vérifier", done: "Fait",
+        txTitle: "Transactions", txEmpty: "Aucune.", tasksTitle: "Tâches", verify: "Vérifier", done: "Fait",
         investTitle: "Investissement", slots: "Places", investBtn: "Investir",
         perk300: "Retrait rapide + roue + 5 tâches",
         perk500: "Retrait rapide + frais réduits + tirage + 3 roues + 50 XP",
@@ -712,7 +749,7 @@
       },
       ru: {
         hero: "Звёзды и выплаты", gHome: "Войдите в аккаунт для вывода средств.",
-        gTasks: "Откройте и проверьте.", gInvest: "Уровни XP дают постоянную защиту.",
+        gTasks: "Задания XP и задания на вывод Stars.", gInvest: "Уровни XP дают постоянную защиту.",
         gWd: "Шаг 1: конвертировать звёзды. Шаг 2: вывести баланс.", theme: "Тема",
         personalInfo: "Профиль", convertBtn: "Конвертировать", depBtn: "Пополнить",
         wheelTitle: "Колесо удачи", wheelDesc: "Крутите для XP.", spinBtn: "🎡 Крутить",
@@ -722,7 +759,7 @@
         payStars: "★ Stars", starsHint: "Счёт Telegram Stars.",
         btnVipStars: "Купить (100 ★)", btnVipCrypto: "Отправить ID",
         vipPaidToast: "VIP активирован!", vipInvoiceErr: "Не удалось открыть счёт Stars.",
-        txTitle: "Операции", txEmpty: "Пусто.", tasksTitle: "Задания", open: "Открыть", verify: "Проверить", done: "Готово",
+        txTitle: "Операции", txEmpty: "Пусто.", tasksTitle: "Задания", verify: "Проверить", done: "Готово",
         investTitle: "Инвест", slots: "Мест", investBtn: "Инвестировать",
         perk300: "Быстрый вывод + колесо + 5 задач",
         perk500: "Быстрый вывод + скидка + розыгрыш + 3 колеса + 50 XP",
@@ -755,7 +792,7 @@
       },
       es: {
         hero: "Estrellas y retiros", gHome: "Regístrate para retirar tu saldo.",
-        gTasks: "Abre y verifica.", gInvest: "Niveles XP permanentes.",
+        gTasks: "Tareas XP y tareas de Stars retirables.", gInvest: "Niveles XP permanentes.",
         gWd: "Paso 1: convertir estrellas. Paso 2: retirar saldo.", theme: "Tema",
         personalInfo: "Perfil", convertBtn: "Convertir", depBtn: "Depositar",
         wheelTitle: "Ruleta", wheelDesc: "Gana XP.", spinBtn: "🎡 Girar",
@@ -765,7 +802,7 @@
         payStars: "★ Stars", starsHint: "Factura Telegram Stars.",
         btnVipStars: "Comprar (100 ★)", btnVipCrypto: "Enviar ID",
         vipPaidToast: "¡VIP activado!", vipInvoiceErr: "No se pudo abrir la factura de Stars.",
-        txTitle: "Historial", txEmpty: "Sin datos.", tasksTitle: "Tareas", open: "Abrir", verify: "Verificar", done: "Listo",
+        txTitle: "Historial", txEmpty: "Sin datos.", tasksTitle: "Tareas", verify: "Verificar", done: "Listo",
         investTitle: "Invertir", slots: "Cupos", investBtn: "Invertir",
         perk300: "Retiro rápido + ruleta + 5 tareas",
         perk500: "Retiro rápido + descuento + sorteo + 3 ruletas + 50 XP",
@@ -798,7 +835,7 @@
       },
       zh: {
         hero: "星星与提现", gHome: "注册后即可提现。",
-        gTasks: "打开并验证。", gInvest: "永久等级保护。",
+        gTasks: "完成 XP 任务或可提现星星任务。", gInvest: "永久等级保护。",
         gWd: "第1步：兑换余额；第2步：提现余额。", theme: "主题",
         personalInfo: "个人资料", convertBtn: "兑换", depBtn: "充值",
         wheelTitle: "幸运轮盘", wheelDesc: "获取 XP。", spinBtn: "🎡 旋转",
@@ -808,7 +845,7 @@
         payStars: "★ Stars", starsHint: "Telegram Stars 账单。",
         btnVipStars: "购买 (100 ★)", btnVipCrypto: "发送 ID",
         vipPaidToast: "VIP 已激活！", vipInvoiceErr: "无法打开 Stars 账单。",
-        txTitle: "记录", txEmpty: "暂无。", tasksTitle: "任务", open: "打开", verify: "验证", done: "完成",
+        txTitle: "记录", txEmpty: "暂无。", tasksTitle: "任务", verify: "验证", done: "完成",
         investTitle: "投资", slots: "名额", investBtn: "投资",
         perk300: "快速提现 + 轮盘 + 5 任务",
         perk500: "快速提现 + 降费 + 抽奖 + 3 轮盘 + 50 XP",
@@ -841,13 +878,8 @@
       }
     };
 
-    const TASKS = [
-      { id: "tg_sponsor_1", label: "Telegram Channel", url: "https://t.me/telegram", reward: 5 },
-      { id: "yt_partner_1", label: "YouTube Video", url: "https://youtube.com", reward: 3 },
-      { id: "x_partner_1", label: "X Account", url: "https://x.com", reward: 3 }
-    ];
-
-    let lang = localStorage.getItem("brilliant_lang") || "ar";
+    const urlLang = new URLSearchParams(window.location.search).get("lang");
+    let lang = (urlLang && I18N[urlLang]) ? urlLang : (localStorage.getItem("brilliant_lang") || "ar");
     if (!I18N[lang]) lang = "ar";
     let theme = localStorage.getItem("brilliant_theme") || "gold";
     let profile = JSON.parse(localStorage.getItem("brilliant_profile") || "null") || {
@@ -864,6 +896,13 @@
       transactions: [], live_withdrawals: [], crypto_bep20: "", binance_id: ""
     };
 
+    function loadTaskProgress() {
+      const def = { completed: [], deposited_total: 0, ads_watched: 0, invites_count: 0, withdraw_count: 0, game_best_score: 0 };
+      try { return Object.assign(def, JSON.parse(localStorage.getItem("brilliant_task_prog") || "{}")); } catch (_) { return def; }
+    }
+    let taskProg = loadTaskProgress();
+    function saveTaskProg() { try { localStorage.setItem("brilliant_task_prog", JSON.stringify(taskProg)); } catch (_) {} }
+
     function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k; }
     function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
     function setHtml(id, val) { const el = document.getElementById(id); if (el) el.innerHTML = val; }
@@ -872,10 +911,7 @@
     function apiHeaders() { const h = { "Content-Type": "application/json" }; if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData; return h; }
     function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(window.__toastT); window.__toastT = setTimeout(() => { el.style.display = "none"; }, 3400); }
 
-    function getCountriesForLang() {
-      return lang === "ar" ? ARAB_COUNTRIES : (INTL_COUNTRIES[lang] || INTL_COUNTRIES.en);
-    }
-
+    function getCountriesForLang() { return lang === "ar" ? ARAB_COUNTRIES : (INTL_COUNTRIES[lang] || INTL_COUNTRIES.en); }
     function getCurrencyInfo() {
       if (profile.regionMode === "inside_us") return { code: "USD", sym: "$", rate: 1, label: "USA (USD)" };
       const all = [...ARAB_COUNTRIES, ...Object.values(INTL_COUNTRIES).flat()];
@@ -883,26 +919,19 @@
       if (found) return { code: found.cur, sym: found.sym, rate: found.rate, label: found.name };
       return lang === "ar" ? { code: "TND", sym: "د.ت", rate: 3.15, label: "تونس (TND)" } : { code: "USD", sym: "$", rate: 1, label: "USD" };
     }
-
-    function formatCurrency(usd) {
-      const c = getCurrencyInfo();
-      return `${(Number(usd || 0) * c.rate).toFixed(2)} ${c.sym}`;
-    }
-
+    function formatCurrency(usd) { const c = getCurrencyInfo(); return `${(Number(usd || 0) * c.rate).toFixed(2)} ${c.sym}`; }
     function getLevelInfo(xp) {
       let cur = LEVELS[0];
       for (const l of LEVELS) { if (xp >= l.minXp) cur = l; }
       const pct = Math.max(0, Math.min(100, ((xp - cur.minXp) / Math.max(1, cur.maxXp - cur.minXp)) * 100));
       return { lv: cur.lv, name: cur.name, minXp: cur.minXp, maxXp: cur.maxXp, protection: cur.protection, pct };
     }
-
     function maskName(raw) {
       const clean = String(raw || "").replace(/[^a-zA-Z0-9\u0600-\u06FF_.-]/g, "");
       const core = clean.replace(/[_.-]/g, "");
       if (core.length <= 4) return core.slice(0, 2) + "**" + core.slice(-1);
       return core.slice(0, 2) + "**" + core.slice(-2);
     }
-
     function syncedFakeEntry(bucketIndex) {
       const f = FIRST_NAMES[bucketIndex % FIRST_NAMES.length];
       const l = LAST_NAMES[(bucketIndex * 3) % LAST_NAMES.length];
@@ -911,7 +940,6 @@
       const usd = AMOUNTS_USD[bucketIndex % AMOUNTS_USD.length];
       return { text: `${maskName(raw)} • $${usd}`, real: false };
     }
-
     function renderTicker() {
       const bucket = Math.floor(Date.now() / FAKE_STEP_MS);
       const fakeList = [syncedFakeEntry(bucket)];
@@ -923,7 +951,6 @@
         return `<div class="ticker-pill ${it.real ? "ticker-real" : ""}"><span class="ticker-ok">●</span> ${it.text}${tag}</div>`;
       }).join(""));
     }
-
     function populateCountrySelect() {
       const mode = document.getElementById("authRegionMode").value;
       const wrap = document.getElementById("countrySelectWrap");
@@ -934,7 +961,6 @@
       sel.innerHTML = list.map(c => `<option value="${c.code}">${c.name}</option>`).join("");
       sel.value = list.some(c => c.code === profile.country) ? profile.country : list[0].code;
     }
-
     function setTheme(nextTheme) {
       theme = nextTheme || "gold";
       document.body.setAttribute("data-theme", theme);
@@ -942,7 +968,6 @@
       document.querySelectorAll("#themeSwatches .swatch").forEach(b => b.classList.toggle("active", b.dataset.theme === theme));
       drawWheel(wheelAngle);
     }
-
     function setLang(nextLang) {
       lang = I18N[nextLang] ? nextLang : "ar";
       try { localStorage.setItem("brilliant_lang", lang); } catch (_) {}
@@ -957,7 +982,6 @@
       }
       renderUI();
     }
-
     function drawWheel(angleRad) {
       const canvas = document.getElementById("wheelCanvas");
       if (!canvas) return;
@@ -974,7 +998,6 @@
         ctx.fillText(slice.label, r - 12, 4); ctx.restore();
       });
     }
-
     function spinWheel() {
       if (wheelSpinning || wheelSpinsLeft <= 0) return;
       wheelSpinning = true;
@@ -1001,7 +1024,6 @@
       }
       requestAnimationFrame(frame);
     }
-
     function switchTab(name) {
       if (name === "admin" && !state.is_admin) return;
       document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
@@ -1009,13 +1031,11 @@
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       if (name === "admin") loadAdminQueues();
     }
-
     function updateConvertPreview() {
       const stars = Math.max(0, Math.floor(Number(document.getElementById("convertStarsInput").value || 0)));
       const usd = (stars / 500) * Number(state.withdraw_rate_per_500 || 6.0);
       setText("convertPreviewVal", `$${usd.toFixed(2)} • ${formatCurrency(usd)}`);
     }
-
     function updateWdPreview() {
       const convertedUsd = Number(state.fiat_usd || 0);
       setText("wdPreviewVal", `$${convertedUsd.toFixed(2)} • ${formatCurrency(convertedUsd)}`);
@@ -1033,6 +1053,91 @@
       setText("wdConvertLockBanner", t("wdConvertLockMsg"));
       setText("step2Status", hasConvertedBalance ? t("step2Ready") : t("step2Locked"));
       wdBtn.disabled = !(reg && hasConvertedBalance);
+    }
+
+    function getTaskCurrent(task) {
+      if (task.type === "game") return taskProg.game_best_score;
+      if (task.type === "streak") return Number(state.streak_count || 0);
+      if (task.type === "referral") return taskProg.invites_count;
+      if (task.type === "deposit") return taskProg.deposited_total;
+      if (task.type === "ads") return taskProg.ads_watched;
+      if (task.type === "withdraw") return taskProg.withdraw_count;
+      return 0;
+    }
+
+    function renderTaskGroup(title, list) {
+      const rows = list.map((task) => {
+        const done = taskProg.completed.includes(task.id);
+        const cur = Math.min(task.target, getTaskCurrent(task));
+        const rewardBadge = task.kind === "stars" ? `+${task.rewardStars} ★ (سحب)` : `+${task.rewardXp} XP`;
+        const actionBtn = task.type === "game" && !done
+          ? `<button class="btn-dark btn-sm" type="button" data-open-game="1">لعب</button>`
+          : task.type === "ads" && !done
+            ? `<button class="btn-dark btn-sm" type="button" data-watch-ad="1">+إعلان</button>`
+            : task.type === "referral" && !done
+              ? `<button class="btn-dark btn-sm" type="button" data-copy-ref="1">نسخ</button>`
+              : "";
+        return `
+          <div class="tx-item">
+            <div>
+              <strong>${task.label}</strong> <span class="badge" style="margin:0 4px;">${rewardBadge}</span>
+              <div class="tx-sub">${task.sub}</div>
+              <div class="task-prog">التقدم: ${cur} / ${task.target}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${actionBtn}
+              <button class="btn-gold btn-sm" style="width:auto;" type="button" data-claim-task="${task.id}" ${done ? "disabled" : ""}>
+                ${done ? t("done") : t("verify")}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return `<div class="task-section-title">${title}</div>${rows}`;
+    }
+
+    function renderTasksTab() {
+      state.completed_tasks = Array.from(new Set([...(state.completed_tasks || []), ...taskProg.completed]));
+      taskProg.completed = state.completed_tasks.slice();
+      saveTaskProg();
+      setHtml(
+        "tasksList",
+        renderTaskGroup("⚡ مهام XP (5 × 50 XP)", TASKS_XP) +
+        renderTaskGroup("★ مهام نجوم قابلة للسحب (3 × 5 ★)", TASKS_STARS)
+      );
+    }
+
+    async function claimTask(taskId) {
+      const task = ALL_TASKS.find((x) => x.id === taskId);
+      if (!task || taskProg.completed.includes(taskId)) return;
+      if (getTaskCurrent(task) < task.target) {
+        return showToast(`أكمل الشرط أولاً (${getTaskCurrent(task)}/${task.target})`);
+      }
+
+      const prevLv = getLevelInfo(state.xp).lv;
+      taskProg.completed.push(taskId);
+      saveTaskProg();
+
+      state.stars = Number(state.stars || 0) + Number(task.rewardStars || 0);
+      state.xp = Number(state.xp || 0) + Number(task.rewardXp || 0);
+      state.transactions.unshift({
+        amount: task.kind === "stars" ? `+${task.rewardStars} ★` : `+${task.rewardXp} XP`,
+        detail: `Task: ${task.label}`,
+        status: "done"
+      });
+
+      const uid = getUserId();
+      if (uid) {
+        fetch(`${API_BASE}/api/tasks/verify`, {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ user_id: uid, task_id: task.id, reward_stars: task.rewardStars, reward_xp: task.rewardXp })
+        }).catch(() => {});
+      }
+
+      renderUI();
+      const nextLv = getLevelInfo(state.xp).lv;
+      showToast(nextLv > prevLv ? t("levelUpToast") : (task.kind === "stars" ? `+${task.rewardStars} ★` : `+${task.rewardXp} XP`));
     }
 
     function renderTables() {
@@ -1083,8 +1188,7 @@
       setText("wdFileFiat", formatCurrency(convertedUsd));
       setText("btnOpenWithdrawForm", t("wdOpenForm"));
 
-      const lockBanner = document.getElementById("wdLockBanner");
-      lockBanner.style.display = reg ? "none" : "block";
+      document.getElementById("wdLockBanner").style.display = reg ? "none" : "block";
       setText("wdLockBanner", t("wdLockMsg"));
 
       setText("heroTitle", t("hero"));
@@ -1124,10 +1228,7 @@
         : `<div class="desc">${t("txEmpty")}</div>`);
 
       setText("tasksTitle", t("tasksTitle"));
-      setHtml("tasksList", TASKS.map(task => {
-        const done = (state.completed_tasks || []).includes(task.id);
-        return `<div class="tx-item"><div><strong>${task.label}</strong><div class="tx-sub">+${task.reward} ★</div></div><div style="display:flex;gap:6px;"><button class="btn-dark btn-sm" type="button" data-task-open="${task.id}" data-url="${task.url}">${t("open")}</button><button class="btn-gold btn-sm" style="width:auto;" type="button" data-task-verify="${task.id}" ${done ? "disabled" : ""}>${done ? t("done") : t("verify")}</button></div></div>`;
-      }).join(""));
+      renderTasksTab();
 
       setText("investTitle", t("investTitle"));
       setText("slots300", `${t("slots")}: ${state.promo_left}/100`);
@@ -1205,8 +1306,67 @@
       renderUI();
     });
 
-    document.getElementById("convertStarsInput").addEventListener("input", updateConvertPreview);
+    let gameTimer = null, gameScore = 0, gameLeft = 30;
+    function moveGameTarget() {
+      const arena = document.getElementById("gameArena");
+      const btn = document.getElementById("gameTarget");
+      const maxX = Math.max(10, arena.clientWidth - 64);
+      const maxY = Math.max(10, arena.clientHeight - 64);
+      btn.style.left = `${Math.floor(Math.random() * maxX)}px`;
+      btn.style.top = `${Math.floor(Math.random() * maxY)}px`;
+    }
+    function startMiniGame() {
+      gameScore = 0; gameLeft = 30;
+      setText("gameScoreChip", "Score: 0 / 50");
+      setText("gameTimeChip", "Time: 30s");
+      document.getElementById("gameModal").classList.add("open");
+      moveGameTarget();
+      clearInterval(gameTimer);
+      gameTimer = setInterval(() => {
+        gameLeft -= 1;
+        setText("gameTimeChip", `Time: ${gameLeft}s`);
+        if (gameLeft <= 0) { clearInterval(gameTimer); document.getElementById("gameModal").classList.remove("open"); }
+      }, 1000);
+    }
+    document.getElementById("gameTarget").addEventListener("click", () => {
+      gameScore += 2;
+      if (gameScore > taskProg.game_best_score) { taskProg.game_best_score = gameScore; saveTaskProg(); }
+      setText("gameScoreChip", `Score: ${Math.min(50, gameScore)} / 50`);
+      moveGameTarget();
+      if (gameScore >= 50) {
+        clearInterval(gameTimer);
+        document.getElementById("gameModal").classList.remove("open");
+        claimTask("game_50_score");
+      }
+    });
+    document.getElementById("btnCloseGame").addEventListener("click", () => {
+      clearInterval(gameTimer);
+      document.getElementById("gameModal").classList.remove("open");
+      renderTasksTab();
+    });
 
+    document.getElementById("tasksList").addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-game]")) return startMiniGame();
+      if (e.target.closest("[data-watch-ad]")) {
+        taskProg.ads_watched += 1;
+        saveTaskProg();
+        renderTasksTab();
+        return showToast(`Ads: ${taskProg.ads_watched}`);
+      }
+      if (e.target.closest("[data-copy-ref]")) {
+        const uid = getUserId() || "guest";
+        const refLink = `https://t.me/${BOT_USERNAME}?start=ref_${uid}`;
+        navigator.clipboard?.writeText(refLink).catch(() => {});
+        taskProg.invites_count += 1;
+        saveTaskProg();
+        renderTasksTab();
+        return showToast(t("copied"));
+      }
+      const claimBtn = e.target.closest("[data-claim-task]");
+      if (claimBtn) claimTask(claimBtn.dataset.claimTask);
+    });
+
+    document.getElementById("convertStarsInput").addEventListener("input", updateConvertPreview);
     document.getElementById("btnConvertStars").addEventListener("click", () => {
       const amount = Math.floor(Number(document.getElementById("convertStarsInput").value || 0));
       if (amount < 500 || amount > Number(state.stars || 0)) return showToast(t("errConvert"));
@@ -1258,9 +1418,7 @@
       const nextLv = getLevelInfo(state.xp);
       showToast(nextLv.lv > prevLv ? t("levelUpToast") : `+${plan.ret} ★`);
       const uid = getUserId();
-      if (uid) {
-        fetch(`${API_BASE}/api/invest`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, plan: btn.dataset.plan }) }).catch(() => {});
-      }
+      if (uid) fetch(`${API_BASE}/api/invest`, { method: "POST", headers: apiHeaders(), body: JSON.stringify({ user_id: uid, plan: btn.dataset.plan }) }).catch(() => {});
     }));
 
     document.getElementById("payModeStars").addEventListener("click", () => {
@@ -1292,20 +1450,17 @@
         if (link && tg && typeof tg.openInvoice === "function") {
           tg.openInvoice(link, async (st) => {
             if (st === "paid") {
+              taskProg.deposited_total += Number(starsAmount || 0);
+              saveTaskProg();
               await syncState();
               showToast(t("vipPaidToast"));
             }
           });
           return;
         }
-        if (link && tg && typeof tg.openLink === "function") {
-          tg.openLink(link);
-          return;
-        }
+        if (link && tg && typeof tg.openLink === "function") { tg.openLink(link); return; }
         showToast(data.detail || data.error || t("vipInvoiceErr"));
-      } catch (_) {
-        showToast(t("vipInvoiceErr"));
-      }
+      } catch (_) { showToast(t("vipInvoiceErr")); }
     }
 
     document.getElementById("btnVipStars").addEventListener("click", () => openStarsInvoice("/api/vip/invoice", VIP_STARS_PRICE));
@@ -1340,6 +1495,9 @@
       const rate = Number(state.withdraw_rate_per_500 || 6.0);
       const starsEq = Math.round((amountUsd / rate) * 500);
       const uid = getUserId();
+      taskProg.withdraw_count += 1;
+      saveTaskProg();
+
       if (!uid) {
         state.fiat_usd = Number(state.fiat_usd || 0) - amountUsd;
         state.transactions.unshift({ amount: `-$${amountUsd.toFixed(2)}`, detail: `${method} • ${wallet}`, status: "pending" });
